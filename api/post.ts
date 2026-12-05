@@ -19,15 +19,28 @@ const json = (body: unknown, status = 200, cache = "public, s-maxage=3600, stale
 
 const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
+/** Casino sponsors tagged in captions. Their shout-outs are dropped so the site stays non-commercial. */
+const SPONSOR = /@thrill_com\b/i;
+
 export function cleanCaption(raw: string, range?: [number, number]): string {
   const chars = Array.from(raw);
   const visible = range ? chars.slice(range[0], range[1]).join("") : raw;
-  return decode(visible)
+  const text = decode(visible)
     .replace(/\bhttps?\S*/g, "")
-    .replace(/\b(?:use\s+)?(?:promo\s+)?code\s*[:\-]?\s*["“]?[\w-]+["”]?/gi, "")
-    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\b(?:use\s+)?(?:promo\s+)?code\s*[:\-]?\s*["“]?[\w-]+["”]?/gi, "");
+  return text
+    .split("\n")
+    .map((l) => l.replace(new RegExp(`\\s*${SPONSOR.source}[\\s!.]*$`, "i"), "").replace(/[ \t]{2,}/g, " ").trimEnd())
+    .filter((l) => {
+      const t = l.trim();
+      if (!t) return true; // paragraph breaks, collapsed below
+      if (/[-–—:]$/.test(t)) return false; // a label whose link was removed, e.g. "Where I Play -"
+      if (SPONSOR.test(t)) return false; // a sponsor shout-out
+      if (/^[a-z]{1,2}$/i.test(t)) return false; // the stub of a cut-off link
+      return true;
+    })
+    .join("\n")
     .replace(/\n{3,}/g, "\n\n")
-    .replace(/[ \t]{2,}/g, " ")
     .trim();
 }
 
@@ -75,7 +88,8 @@ export default async function handler(req: Request) {
       mp4,
       hls,
       durationMs: media?.video_info?.duration_millis ?? t.video?.durationMs ?? null,
-      views: typeof t.video?.viewCount === "number" ? t.video.viewCount : null,
+      // X reports 0 when it has no count, so 0 is treated as unknown.
+      views: typeof t.video?.viewCount === "number" && t.video.viewCount > 0 ? t.video.viewCount : null,
       text: cleanCaption(t.text ?? "", t.display_text_range),
       createdAt: t.created_at ?? null,
       thumb: media?.media_url_https ?? t.video?.poster ?? null,
