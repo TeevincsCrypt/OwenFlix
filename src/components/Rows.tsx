@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ClipTile, CommunityTile } from "./Posts";
+import { PictureTile, PictureViewer, usePictures } from "./Pictures";
 import { X_POSTS, type XPost } from "../data/posts";
 import { COMMUNITY } from "../data/community";
 import { PosterArt } from "./PosterArt";
@@ -91,6 +92,8 @@ export default function HomeRows() {
   const { play } = useSound();
   const saved = useSaved(myList);
   const postTile = (p: XPost) => <ClipTile post={p} onOpen={() => (play("click"), openPost(p.id))} />;
+  const pics = usePictures();
+  const [viewing, setViewing] = useState<number | null>(null);
 
   return (
     <div className="relative z-10 -mt-20 sm:-mt-24">
@@ -101,6 +104,16 @@ export default function HomeRows() {
           </div>
         ))}
       </Row>
+      {pics.length > 0 && (
+        <Row id="pictures-row" title="Owen in pictures" sub="His profile photo and stills from his clips. Tap one to see it full size" count={pics.length}>
+          {pics.map((pic, n) => (
+            <div role="listitem" key={pic.key}>
+              <PictureTile pic={pic} onOpen={() => (play("click"), setViewing(n))} />
+            </div>
+          ))}
+        </Row>
+      )}
+      <PictureViewer pics={pics} index={viewing} onIndex={setViewing} onClose={() => setViewing(null)} />
       {saved.length > 0 && (
         <Row id="my-list-row" title="My List" count={saved.length} href="/my-list">
           {saved.map((x) => (

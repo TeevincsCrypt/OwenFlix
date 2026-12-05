@@ -1,6 +1,7 @@
 /**
  * All sound is synthesized live with the Web Audio API: no audio files, no licensing questions.
  * To use real recordings, drop files in public/sounds/ and call `playFile("sounds/x.mp3")`.
+ * The one exception is the narrator: short MP3 lines in public/sounds/voiceover/, played with `speak()`.
  */
 import { asset } from "../config";
 
@@ -30,6 +31,10 @@ class AudioEngine {
   private reverb!: ConvolverNode;
   private musicTimer: number | null = null;
   private musicStep = 0;
+  private voiceBus!: GainNode;
+  private voiceFiles = new Map<string, Promise<ArrayBuffer | null>>();
+  private voiceBuffers = new Map<string, Promise<AudioBuffer | null>>();
+  private voiceLine: { src: AudioBufferSourceNode; gain: GainNode; done: () => void } | null = null;
   muted = false;
 
   /** Must be called from a user gesture (click or tap) before sound can play. */
@@ -58,6 +63,9 @@ class AudioEngine {
       this.musicBus.connect(this.master);
       this.musicBus.connect(this.reverb);
       this.reverb.connect(wet).connect(this.master);
+      this.voiceBus = ctx.createGain();
+      this.voiceBus.gain.value = 1.15;
+      this.voiceBus.connect(this.master);
     }
     if (this.ctx.state === "suspended") void this.ctx.resume();
   }
@@ -68,6 +76,7 @@ class AudioEngine {
 
   setMuted(m: boolean) {
     this.muted = m;
+    if (m) this.stopVoice();
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05);
   }
 
@@ -224,6 +233,85 @@ class AudioEngine {
     const a = new Audio(asset(path));
     a.volume = 0.8;
     void a.play().catch(() => undefined);
+  }
+
+  // ---------- Narrator ----------
+  /** Starts downloading narrator lines early so they play on cue. */
+  preloadVoice(keys: string[]) {
+    keys.forEach((k) => this.voiceFile(k));
+  }
+
+  private voiceFile(key: string) {
+    let f = this.voiceFiles.get(key);
+    if (!f) {
+      f = fetch(asset(`sounds/voiceover/${key}.mp3`))
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .catch(() => null);
+      this.voiceFiles.set(key, f);
+    }
+    return f;
+  }
+
+  private voiceBuffer(key: string) {
+    let b = this.voiceBuffers.get(key);
+    if (!b) {
+      const ctx = this.ctx!;
+      b = this.voiceFile(key).then((data) => (data ? ctx.decodeAudioData(data.slice(0)).catch(() => null) : null));
+      this.voiceBuffers.set(key, b);
+    }
+    return b;
+  }
+
+  /**
+   * Speaks one narrator line (public/sounds/voiceover/<key>.mp3), cutting off any line already playing.
+   * Lounge music dips underneath. Resolves when the line ends, or straight away if sound is off or the file is missing.
+   */
+  async speak(key: string, delayMs = 0): Promise<void> {
+    this.stopVoice();
+    if (!this.ctx || this.muted) return;
+    const ctx = this.ctx;
+    const buf = await this.voiceBuffer(key);
+    if (!buf || this.muted) return;
+    if (delayMs) await new Promise((r) => setTimeout(r, delayMs));
+    this.stopVoice();
+    return new Promise<void>((resolve) => {
+      const src = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      src.buffer = buf;
+      src.connect(gain).connect(this.voiceBus);
+      const line = { src, gain, done: resolve };
+      src.onended = () => {
+        if (this.voiceLine === line) {
+          this.voiceLine = null;
+          this.duckMusic(false);
+        }
+        resolve();
+      };
+      this.voiceLine = line;
+      this.duckMusic(true);
+      src.start();
+    });
+  }
+
+  /** Fades out the line being spoken, if any. */
+  stopVoice() {
+    const line = this.voiceLine;
+    if (!line || !this.ctx) return;
+    this.voiceLine = null;
+    const t = this.ctx.currentTime;
+    line.gain.gain.setTargetAtTime(0, t, 0.06);
+    try {
+      line.src.stop(t + 0.3);
+    } catch {
+      /* already stopped */
+    }
+    line.done();
+    this.duckMusic(false);
+  }
+
+  private duckMusic(down: boolean) {
+    if (!this.ctx || this.musicTimer == null) return;
+    this.musicBus.gain.setTargetAtTime(down ? 0.16 : 0.5, this.ctx.currentTime, down ? 0.15 : 0.8);
   }
 
   // ---------- Ambient lounge music (generated) ----------

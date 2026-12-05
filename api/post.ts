@@ -1,6 +1,7 @@
 /**
  * GET /api/post?id=<post id>
- * Returns the caption and thumbnail of one of Owen's X posts listed in src/data/posts.ts.
+ * Returns the caption, thumbnail, video files and pictures of one of Owen's X posts listed in src/data/posts.ts,
+ * plus his current profile photo.
  * Runs on Vercel at the edge and only answers for those posts, so it is not an open proxy.
  * Promo codes and links are stripped from captions to keep the site non-commercial.
  */
@@ -42,6 +43,9 @@ interface Media {
   video_info?: { aspect_ratio?: [number, number]; duration_millis?: number; variants?: Variant[] };
 }
 
+/** Only images on X's own image server are passed on. */
+const onPbs = (u?: unknown) => (typeof u === "string" && /^https:\/\/pbs\.twimg\.com\//.test(u) ? u : null);
+
 /** MP4 files, best quality first, plus the HLS stream if there is one. */
 function videoSources(media: Media | undefined, top: { variants?: { type?: string; src?: string }[] } | undefined) {
   const variants: Variant[] = media?.video_info?.variants ?? (top?.variants ?? []).map((v) => ({ content_type: v.type, url: v.src }));
@@ -79,6 +83,10 @@ export default async function handler(req: Request) {
       height: media?.original_info?.height ?? null,
       likes: typeof t.favorite_count === "number" ? t.favorite_count : null,
       replies: typeof t.conversation_count === "number" ? t.conversation_count : null,
+      avatar: onPbs(t.user?.profile_image_url_https)?.replace(/_normal(\.\w+)$/, "_400x400$1") ?? null,
+      photos: ((t.mediaDetails ?? []) as Media[])
+        .filter((m) => m.type === "photo" && onPbs(m.media_url_https))
+        .map((m) => ({ url: m.media_url_https!, width: m.original_info?.width ?? null, height: m.original_info?.height ?? null })),
     });
   } catch {
     return json({ error: "Could not reach X" }, 502);

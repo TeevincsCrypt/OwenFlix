@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { X_POSTS } from "../data/posts";
 
 export interface PostData {
   id: string;
@@ -14,6 +15,10 @@ export interface PostData {
   hls: string | null;
   durationMs: number | null;
   views: number | null;
+  /** Owen's X profile photo (400×400). */
+  avatar: string | null;
+  /** Photos attached to the post, if any. */
+  photos: { url: string; width: number | null; height: number | null }[];
 }
 
 type State = { status: "loading" } | { status: "ok"; data: PostData } | { status: "error" };
@@ -26,11 +31,45 @@ export function loadPost(id: string): Promise<PostData | null> {
   if (!p) {
     p = fetch(`/api/post?id=${encodeURIComponent(id)}`)
       .then((r) => (r.ok && r.headers.get("content-type")?.includes("json") ? r.json() : null))
-      .then((d) => (d && typeof d.text === "string" ? ({ mp4: [], hls: null, durationMs: null, views: null, ...d } as PostData) : null))
+      .then((d) => (d && typeof d.text === "string" ? ({ mp4: [], hls: null, durationMs: null, views: null, avatar: null, photos: [], ...d } as PostData) : null))
       .catch(() => null);
     cache.set(id, p);
   }
   return p;
+}
+
+let avatarPromise: Promise<string | null> | null = null;
+
+/** Owen's X profile photo, read from his newest posts. Null when it can't be loaded (e.g. in local dev). */
+export function loadAvatar(): Promise<string | null> {
+  avatarPromise ??= (async () => {
+    for (const p of X_POSTS.slice(0, 3)) {
+      const d = await loadPost(p.id);
+      if (d?.avatar) return d.avatar;
+    }
+    return null;
+  })();
+  return avatarPromise;
+}
+
+/** undefined while loading, then the photo URL or null. */
+export function useAvatar() {
+  const [url, setUrl] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    let alive = true;
+    void loadAvatar().then((u) => alive && setUrl(u));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return url;
+}
+
+/** A bigger version of an image on X's image server, for full-screen viewing. */
+export function largeImage(url: string) {
+  if (/\/profile_images\//.test(url)) return url.replace(/_(?:normal|bigger|400x400)(\.\w+)$/, "$1");
+  if (/^https:\/\/pbs\.twimg\.com\//.test(url) && !url.includes("?")) return `${url}?name=large`;
+  return url;
 }
 
 export function usePost(id: string): State {

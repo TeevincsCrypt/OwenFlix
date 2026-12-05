@@ -29,7 +29,7 @@ The build in `dist/` is a static site with one page per section (`/clips`, `/giv
 
 | Page | What's on it |
 |---|---|
-| `/` Home | Featured carousel, then rows: Latest Clips, My List, Giveaways & Milestones, Explore |
+| `/` Home | Featured carousel (with Owen's photo on the tribute slide), then rows: Latest Clips, Owen in pictures, My List, Giveaways & Milestones, Explore |
 | `/clips` | Every clip from X (plays on the site) and the Legendary Moments archive |
 | `/giveaways` | Giveaways & Milestones |
 | `/timeline` | Previously on OwenSlots… |
@@ -46,13 +46,14 @@ The intro plays when someone opens the home page (once per visit); links straigh
 
 | Section | What it does |
 |---|---|
-| **Cinematic intro** | Loading bar, golden light, particles, staged title reveal, sound cues, optional lounge music, *Skip intro* |
+| **Cinematic intro** | Loading bar, golden light, particles, staged title reveal with a narrator voiceover, sound cues, optional lounge music, *Skip intro* |
+| **Owen in pictures** | His X profile photo, any photos he attached to the listed posts and stills from his clips, with a full-screen viewer. Photos you add in `src/data/photos.ts` come first |
 | **App shell** | Streaming-app layout: icon side rail (desktop), top tabs, search, notifications, profile menu, and a bottom tab bar on phones |
 | **Featured carousel** | Full-width hero that opens with the tribute, then rotates through Owen's newest clips, with *Watch Now*, *+ My List* and arrows |
 | **Latest Clips** | Owen's video posts from X (newest first). Captions, thumbnails and the videos themselves load live. Clips play right on the site in OwenFlix's own player, with next/previous, auto-play of the next clip and a *More moments* list |
 | **Giveaways & Milestones** | Giveaways, leaderboards and milestones he has posted publicly, each linking to the source |
 | **My List** | Clips saved with **+** (the row appears once you save something) |
-| **Trailer** | A built-in 40-second animated trailer (9 scenes with sound). Can be swapped for a real video |
+| **Trailer** | A built-in 40-second animated trailer (9 scenes, narrated). Can be swapped for a real video |
 | **Legendary Moments Archive** | The real clip titles, filterable by *Big Moments / Close Calls / Classic Sessions / The Funny Moments / The Unexpected* |
 | **Previously on OwenSlots…** | Documentary timeline with a scroll-drawn gold line, expandable entries and clip links |
 | **Bonus Hunt Room** | Six tilting cinematic cards and an animated (fictional) hunt journey |
@@ -85,7 +86,9 @@ Also: a sound and music toggle, a profile menu, a photo wall, a responsive layou
 | `src/data/photos.ts` | The photo wall. The section appears once you add photos |
 
 ### Add Owen's photo
-Save a photo **you have permission to use** as `public/images/owen.jpg`. It appears in the hero, nav, profile menu and leaderboard. Until then, a golden "O" crest is shown.
+Save a photo **you have permission to use** as `public/images/owen.jpg`. It appears in the hero, nav, profile menu and leaderboard. Until then the site uses his current X profile photo (loaded live from X), and a golden "O" crest if that can't load.
+
+More photos go in `public/images/photos/`, listed in `src/data/photos.ts`. They lead the *Owen in pictures* row on Home and fill the photo wall in the VIP Lounge.
 
 ### Finish the archive (please read)
 The clip **titles** come from the channel's publicly indexed archive. When this was built, the Kick, X and StreamsCharts pages could not be reached from the build environment. So **no clip URLs, exact dates, durations or thumbnails were invented.**
@@ -96,6 +99,9 @@ The clip **titles** come from the channel's publicly indexed archive. When this 
 
 ### How the X clips load
 `api/post.ts` is a small Vercel function. For each post in `src/data/posts.ts` it fetches the caption, thumbnail and video files from X (cached for an hour), strips links and promo codes, only passes on video addresses on X's own video server, and refuses any post not in the list. The site plays those videos in its own player, so visitors never leave the page. If a video can't be played, the player falls back to X's official embed. Locally (`npm run dev`) the function isn't running, so tiles show just the date and clips use the embed; everything works on Vercel.
+
+### Voiceover
+The intro and the trailer are narrated. The lines are short MP3s in `public/sounds/voiceover/` (`intro-1` to `intro-4`, `trailer-1` to `trailer-9`), rendered with the open-source Kokoro text-to-speech model (voice `am_michael`, Apache-2.0). The narrator only reads the on-screen lines; nothing is put in Owen's mouth. To use your own recording, replace a file with one of the same name. The intro waits for each line to finish, so longer recordings are fine. Narration plays once the visitor turns sound on (browsers block audio before a tap), and the mute button silences it.
 
 ### Use a real trailer video
 Put a video at `public/videos/trailer.mp4` and set `trailerVideo: "videos/trailer.mp4"` in `src/config.ts`.

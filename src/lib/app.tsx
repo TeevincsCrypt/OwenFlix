@@ -8,6 +8,8 @@ export interface AppActions {
   openPost: (id: string) => void;
   openSearch: () => void;
   replayIntro: () => void;
+  /** False while the intro is playing over the page. */
+  introDone: boolean;
   foundTicket: boolean;
   setFoundTicket: (v: boolean) => void;
   /** Clips saved with the "+" button, newest first, as "x:<post id>". */

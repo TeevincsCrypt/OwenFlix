@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Music, Volume2, VolumeX } from "lucide-react";
 import { Monogram, Particles } from "./ui";
 import { useSound } from "../lib/sound";
+import { audio } from "../lib/audio";
 import { MESSAGES, OWEN } from "../config";
 
-const STAGES = [0, 900, 1900, 4100, 6300, 8000, 9200]; // ms: light, particles, logo, line, name, tagline, button
+/** Time from each stage to the next (ms): light, particles, logo, line, name, tagline, button. */
+const GAPS = [900, 1000, 2200, 2200, 1700, 1200];
+
+/** The narrator's line for each stage (public/sounds/voiceover/). Heard once the visitor turns sound on; the stage waits for it to finish. */
+const VOICE: Partial<Record<number, string>> = { 3: "intro-1", 4: "intro-2", 5: "intro-3", 6: "intro-4" };
 
 export default function Intro({ onEnter }: { onEnter: () => void }) {
   const { play, unlock, soundOn, setSoundOn, musicOn, setMusicOn } = useSound();
@@ -13,6 +18,22 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
   const [stage, setStage] = useState(-1);
   const [audioArmed, setAudioArmed] = useState(false);
   const armedRef = useRef(false);
+  const voiceRef = useRef<Promise<void> | null>(null);
+
+  const say = useCallback((s: number) => {
+    const line = VOICE[s];
+    if (!line) return;
+    const p = audio.speak(line, 250);
+    voiceRef.current = p;
+    void p.then(() => {
+      if (voiceRef.current === p) voiceRef.current = null;
+    });
+  }, []);
+
+  useEffect(() => {
+    audio.preloadVoice(Object.values(VOICE) as string[]);
+    return () => audio.stopVoice();
+  }, []);
 
   // Loading: wait for fonts (and at least a short beat) so the reveal never flashes unstyled text.
   useEffect(() => {
@@ -32,11 +53,25 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
     };
   }, []);
 
+  // Step through the stages. With sound on, each one waits for the narrator to finish its line.
   useEffect(() => {
     if (stage < 0) return;
-    const timers = STAGES.slice(1).map((ms, i) => window.setTimeout(() => setStage(i + 1), ms));
-    return () => timers.forEach(clearTimeout);
-  }, [stage === 0]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (armedRef.current) say(stage);
+    if (stage >= GAPS.length) return;
+    let alive = true;
+    const t = window.setTimeout(async () => {
+      const v = voiceRef.current;
+      if (v) {
+        await v;
+        if (alive) await new Promise((r) => setTimeout(r, 350));
+      }
+      if (alive) setStage(stage + 1);
+    }, GAPS[stage]);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [stage, say]);
 
   // Stage sound cues (only after the visitor has allowed sound with a tap)
   useEffect(() => {
@@ -51,8 +86,12 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
     unlock();
     armedRef.current = true;
     setAudioArmed(true);
-    if (!soundOn) setSoundOn(true);
+    if (!soundOn) {
+      audio.setMuted(false);
+      setSoundOn(true);
+    }
     play("shimmer");
+    say(stage);
   };
 
   const enter = () => {

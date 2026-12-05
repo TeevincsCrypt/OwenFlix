@@ -6,7 +6,7 @@ import { Monogram } from "./ui";
 import { PALETTES, type ArtKey, type Palette } from "../data/art";
 import { asset, OWEN } from "../config";
 import { useSound } from "../lib/sound";
-import type { SoundName } from "../lib/audio";
+import { audio, type SoundName } from "../lib/audio";
 
 interface Scene {
   kicker?: string;
@@ -50,9 +50,19 @@ export default function Trailer({ open, onClose }: { open: boolean; onClose: () 
     if (!open || paused || done) return;
     const s = SCENES[i];
     if (s.sound) play(s.sound);
+    if (!OWEN.trailerVideo) void audio.speak(`trailer-${i + 1}`, 120);
     const id = window.setTimeout(() => (i < SCENES.length - 1 ? setI(i + 1) : setDone(true)), SCENE_MS);
     return () => clearTimeout(id);
   }, [open, i, paused, done, play]);
+
+  // Narrator: fetch the lines when the trailer opens; silence it on pause or close.
+  useEffect(() => {
+    if (open && !OWEN.trailerVideo) audio.preloadVoice(SCENES.map((_, k) => `trailer-${k + 1}`));
+  }, [open]);
+  useEffect(() => {
+    if (!open || paused) audio.stopVoice();
+  }, [open, paused]);
+  useEffect(() => () => audio.stopVoice(), []);
 
   useEffect(() => {
     if (!open) return;

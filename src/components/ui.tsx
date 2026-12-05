@@ -2,6 +2,7 @@ import { Component, useEffect, useId, useRef, useState, type ErrorInfo, type Rea
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { asset, OWEN } from "../config";
+import { useAvatar } from "../lib/xpost";
 
 // ---------------------------------------------------------------- Modal
 export function Modal({ open, onClose, children, label, wide = false }: { open: boolean; onClose: () => void; children: ReactNode; label: string; wide?: boolean }) {
@@ -186,22 +187,34 @@ export function Monogram({ className = "" }: { className?: string }) {
 }
 
 /** Owen's photo from config. Falls back to a golden crest until the file is added. */
-export function OwenPortrait({ className = "" }: { className?: string }) {
-  const [failed, setFailed] = useState(!OWEN.profileImage);
+/**
+ * Owen's picture: public/images/owen.jpg if you've added one, otherwise his current X profile photo.
+ * Shows `fallback` (the golden crest by default) when neither is available.
+ */
+export function OwenPortrait({ className = "", fallback }: { className?: string; fallback?: ReactNode }) {
+  const [localFailed, setLocalFailed] = useState(!OWEN.profileImage);
+  const [xFailed, setXFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  if (failed) return <Crest className={className} />;
+  const avatar = useAvatar();
+  const src = !localFailed ? asset(OWEN.profileImage) : avatar && !xFailed ? avatar : null;
+  const waiting = localFailed && avatar === undefined;
+  if (!src && !waiting) return <>{fallback === undefined ? <Crest className={className} /> : fallback}</>;
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {!loaded && <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-ink-3 to-black" />}
-      <img
-        src={asset(OWEN.profileImage)}
-        alt={`${OWEN.name}`}
-        loading="eager"
-        decoding="async"
-        onLoad={() => setLoaded(true)}
-        onError={() => setFailed(true)}
-        className={`h-full w-full object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
-      />
+      {src && (
+        <img
+          key={src}
+          src={src}
+          alt={OWEN.name}
+          loading="eager"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
+          onError={() => (localFailed ? setXFailed(true) : setLocalFailed(true))}
+          className={`h-full w-full object-cover transition-opacity duration-700 ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
     </div>
   );
 }

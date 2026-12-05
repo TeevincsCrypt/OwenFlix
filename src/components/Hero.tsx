@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Play, Plus } from "lucide-react";
 import { PosterArt } from "./PosterArt";
+import { OwenPortrait } from "./ui";
 import { PALETTES, type ArtKey, type Palette } from "../data/art";
 import { X_POSTS, formatPostDate, type XPost } from "../data/posts";
 import { headline, loadPost, type PostData } from "../lib/xpost";
@@ -40,7 +41,7 @@ function ThumbBackdrop({ src }: { src: string }) {
 }
 
 export default function Hero() {
-  const { openTrailer, openPost, myList, toggleList } = useApp();
+  const { openTrailer, openPost, myList, toggleList, introDone } = useApp();
   const { play } = useSound();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -53,11 +54,16 @@ export default function Hero() {
 
   const go = useCallback((d: number) => setI((v) => (v + d + SLIDES.length) % SLIDES.length), []);
 
+  // Hold on the tribute slide while the intro plays, so it's the first thing seen after entering.
   useEffect(() => {
-    if (paused) return;
+    if (!introDone) setI(0);
+  }, [introDone]);
+
+  useEffect(() => {
+    if (paused || !introDone) return;
     const t = window.setTimeout(() => go(1), AUTO_MS);
     return () => clearTimeout(t);
-  }, [i, paused, go]);
+  }, [i, paused, go, introDone]);
 
   const view =
     slide.kind === "experience"
@@ -110,10 +116,21 @@ export default function Hero() {
       <div className="absolute inset-x-0 top-0 -z-10 h-40 bg-gradient-to-b from-black/60 to-transparent" />
       <div className="absolute -left-40 bottom-0 -z-10 size-[36rem] rounded-full bg-gold/10 blur-[120px]" />
 
-      <div className="flex h-full items-end px-[clamp(1.1rem,4vw,3.5rem)] pb-24 pt-24 sm:items-center sm:pb-10">
+      {/* Owen's photo on the tribute slide (large screens) */}
+      <AnimatePresence>
+        {slide.kind === "experience" && (
+          <motion.div key="portrait" initial={{ opacity: 0, scale: 0.94, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96 }} transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }} className="pointer-events-none absolute right-[clamp(2.5rem,8vw,9rem)] top-[45%] z-0 hidden -translate-y-1/2 lg:block">
+            <div className="absolute -inset-10 -z-10 rounded-full bg-gold/20 blur-[70px]" />
+            <OwenPortrait fallback={null} className="size-[clamp(13rem,19vw,18rem)] rotate-[2.5deg] rounded-[2rem] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] ring-2 ring-gold/80" />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <div className="relative z-10 flex h-full items-end px-[clamp(1.1rem,4vw,3.5rem)] pb-24 pt-24 sm:items-center sm:pb-10">
         <div className="w-full">
           <AnimatePresence mode="wait">
             <motion.div key={slide.key} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }} className="max-w-2xl" aria-live="polite">
+              {slide.kind === "experience" && <OwenPortrait fallback={null} className="mb-4 size-16 rounded-2xl ring-2 ring-gold/80 sm:size-20 lg:hidden" />}
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ruby/80 px-2.5 py-0.5 text-xs font-medium text-ruby">
                 <span className="size-1.5 rounded-full bg-ruby" /> {view.tag}
               </span>

@@ -67,12 +67,13 @@ export default function App() {
       openPost: (id: string) => setPostId(id),
       openSearch: () => setSearch(true),
       replayIntro,
+      introDone,
       foundTicket,
       setFoundTicket,
       myList,
       toggleList,
     }),
-    [replayIntro, foundTicket, setFoundTicket, myList, toggleList],
+    [replayIntro, introDone, foundTicket, setFoundTicket, myList, toggleList],
   );
 
   return (
