@@ -19,7 +19,27 @@ npm run build      # production build in dist/
 npm run preview    # serve the production build
 ```
 
-The build in `dist/` is a static site. Upload that folder to Netlify, Vercel, Cloudflare Pages, GitHub Pages or any web host. It uses relative paths, so it also works from a sub-folder.
+The build in `dist/` is a static site with one page per section (`/clips`, `/originals`, `/giveaways`, `/timeline`, `/specials`, `/hall-of-fame`, `/vip`, `/my-list`). The host must send every one of those addresses to `index.html`:
+
+- **Vercel:** already set up in `vercel.json` (this is also where the X clip function runs).
+- **Netlify:** already set up in `public/_redirects`.
+- **Anything else:** add a "single-page app" fallback to `index.html`. Serve the site from the domain root, not a sub-folder.
+
+### Pages
+
+| Page | What's on it |
+|---|---|
+| `/` Home | Featured carousel, then rows: Latest Clips, My List, Giveaways & Milestones, Explore, Originals |
+| `/clips` | Every clip from X (plays on the site) and the Legendary Moments archive |
+| `/originals` | The ten tribute Originals and Coming Soon |
+| `/giveaways` | Giveaways & Milestones |
+| `/timeline` | Previously on OwenSlots… |
+| `/specials` | The Golden Machine, the Bonus Hunt Room, the chat replay and Message Wall |
+| `/hall-of-fame` | The House of Champions leaderboard and the Awards |
+| `/vip` | VIP Lounge, Fortune Machine, Gift Vault (and the photo wall when it has photos) |
+| `/my-list` | Everything saved with **+** |
+
+The intro plays when someone opens the home page (once per visit); links straight to other pages skip it. The pages and their order live in `src/lib/router.tsx` and `src/pages/`.
 
 ---
 

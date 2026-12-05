@@ -54,9 +54,9 @@ export default function Leaderboard() {
     <div ref={ref} className="relative">
       <div className="text-center">
         <p className="kicker">The Leaderboard Room</p>
-        <h3 className="mt-3 font-display text-3xl font-bold tracking-wide sm:text-5xl">
+        <h2 className="mt-3 font-display text-3xl font-bold tracking-wide sm:text-5xl">
           &ldquo;The House of <span className="text-gold">Champions</span>&rdquo;
-        </h3>
+        </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/55">Tonight's rankings. The points are made up for fun and are not real-world results.</p>
       </div>
 

@@ -121,9 +121,9 @@ export default function Awards() {
     <div className="relative">
       <div className="text-center">
         <p className="kicker">The Annual OwenSlots Awards</p>
-        <h3 className="mt-3 font-display text-3xl font-bold tracking-wide sm:text-5xl">
+        <h2 className="mt-3 font-display text-3xl font-bold tracking-wide sm:text-5xl">
           The envelopes, <span className="text-gold">please.</span>
-        </h3>
+        </h2>
         <p className="mx-auto mt-3 max-w-xl text-white/55">Seven golden categories and one unanimous winner. Open each envelope to reveal the award.</p>
       </div>
 

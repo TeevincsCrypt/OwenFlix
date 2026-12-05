@@ -24,5 +24,5 @@ export function useApp() {
   return c;
 }
 
-/** Smoothly scrolls to a section by id. */
-export const goTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+/** Goes to a section by id, on whichever page it lives. */
+export { goToSection as goTo } from "./router";

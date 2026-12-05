@@ -12,7 +12,22 @@ import Search from "./components/Search";
 import { PostModal } from "./components/Posts";
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(false);
+  // The intro plays when someone lands on the home page (once per visit). Links to other pages open straight away.
+  const [introDone, setIntroDone] = useState(() => {
+    try {
+      return window.location.pathname !== "/" || sessionStorage.getItem("owenslots:intro-seen") === "1";
+    } catch {
+      return window.location.pathname !== "/";
+    }
+  });
+  const finishIntro = useCallback(() => {
+    setIntroDone(true);
+    try {
+      sessionStorage.setItem("owenslots:intro-seen", "1");
+    } catch {
+      /* private mode */
+    }
+  }, []);
   const [introKey, setIntroKey] = useState(0);
   const [trailer, setTrailer] = useState(false);
   const [finale, setFinale] = useState(false);
@@ -71,7 +86,7 @@ export default function App() {
           <Home />
         </motion.div>
 
-        <AnimatePresence>{!introDone && <Intro key={introKey} onEnter={() => setIntroDone(true)} />}</AnimatePresence>
+        <AnimatePresence>{!introDone && <Intro key={introKey} onEnter={finishIntro} />}</AnimatePresence>
 
         <Search open={search} onClose={() => setSearch(false)} />
         <Trailer open={trailer} onClose={() => setTrailer(false)} />

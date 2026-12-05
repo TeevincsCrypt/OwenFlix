@@ -4,13 +4,15 @@ import { Logo, Particles } from "./ui";
 import { MESSAGES, OWEN } from "../config";
 import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
+import { Link, PAGES } from "../lib/router";
 
-export default function Footer() {
+export default function Footer({ cta = false }: { cta?: boolean }) {
   const { openFinale } = useApp();
   const { play } = useSound();
   return (
     <>
-      {/* Grand finale call-to-action */}
+      {/* Grand finale call-to-action (home page) */}
+      {cta && (
       <section id="finale" className="section relative overflow-hidden text-center" aria-labelledby="finale-title">
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_60%,rgba(217,161,78,.2),transparent_70%)]" />
         <Particles density={60} />
@@ -25,14 +27,27 @@ export default function Footer() {
           </motion.button>
         </div>
       </section>
+      )}
 
       <footer className="border-t border-gold/10 bg-black">
-        <div className="container-x grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_1fr]">
+        <div className="container-x grid gap-10 py-14 md:grid-cols-[1.2fr_1fr_1fr_1fr]">
           <div>
             <Logo />
             <p className="mt-4 max-w-sm font-serif italic text-white/60">&ldquo;{MESSAGES.tagline}&rdquo;</p>
             <p className="mt-2 text-sm text-white/40">Also streaming as OWENFLIX.</p>
           </div>
+          <nav aria-label="Pages">
+            <p className="kicker !text-[0.62rem]">Pages</p>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              {PAGES.map((p) => (
+                <li key={p.path}>
+                  <Link to={p.path} className="text-white/70 transition hover:text-gold-bright">
+                    {p.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div>
             <p className="kicker !text-[0.62rem]">The real thing</p>
             <ul className="mt-4 space-y-2 text-sm">

@@ -2,9 +2,10 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-// base "./" lets the built site run from any folder or sub-path (GitHub Pages, Netlify, a USB stick...)
+// Pages use clean URLs (/clips, /vip...), so the site is served from the domain root.
+// The host must send every page URL to index.html: vercel.json and public/_redirects (Netlify) do that.
 export default defineConfig({
-  base: "./",
+  base: "/",
   plugins: [react(), tailwindcss()],
   build: {
     // One ~185 KB (gzipped) bundle for the whole experience is fine. Confetti loads on demand.

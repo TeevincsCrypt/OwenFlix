@@ -9,11 +9,13 @@ import { Disclaimer, Modal } from "./ui";
 import { MOVIES, type Movie } from "../data/movies";
 import { clipById, formatClipDate } from "../data/clips";
 import { useApp } from "../lib/app";
+import { Link } from "../lib/router";
+import { PALETTES, type ArtKey, type Palette } from "../data/art";
 import { useSound } from "../lib/sound";
 import { OWEN } from "../config";
 
 /** A titled, horizontally scrolling row of tiles. */
-export function Row({ id, title, sub, children, count }: { id: string; title: string; sub?: string; children: ReactNode; count: number }) {
+export function Row({ id, title, sub, children, count, href }: { id: string; title: string; sub?: string; children: ReactNode; count: number; href?: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   const { play } = useSound();
@@ -42,11 +44,16 @@ export function Row({ id, title, sub, children, count }: { id: string; title: st
           </h2>
           {sub && <p className="mt-1 text-xs text-white/45 sm:text-sm">{sub}</p>}
         </div>
-        <div className="hidden shrink-0 gap-2 sm:flex">
-          <button onClick={() => scroll(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`} className={arrow}>
+        <div className="flex shrink-0 items-center gap-2">
+          {href && (
+            <Link to={href} className="mr-1 inline-flex items-center gap-1 text-sm text-white/60 transition hover:text-gold">
+              See all <ChevronRight className="size-4" />
+            </Link>
+          )}
+          <button onClick={() => scroll(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`} className={`${arrow} hidden sm:grid`}>
             <ChevronLeft className="size-4" />
           </button>
-          <button onClick={() => scroll(1)} disabled={edges.end} aria-label={`Scroll ${title} right`} className={arrow}>
+          <button onClick={() => scroll(1)} disabled={edges.end} aria-label={`Scroll ${title} right`} className={`${arrow} hidden sm:grid`}>
             <ChevronRight className="size-4" />
           </button>
         </div>
@@ -58,19 +65,42 @@ export function Row({ id, title, sub, children, count }: { id: string; title: st
   );
 }
 
+/** Shortcuts on the home page to the feature pages. */
+const EXPLORE: { to: string; title: string; text: string; art: ArtKey; palette: Palette }[] = [
+  { to: "/specials#slot", title: "The Golden Machine", text: "Pull the lever. Every spin wins.", art: "jackpot", palette: PALETTES.gold },
+  { to: "/hall-of-fame", title: "Hall of Fame", text: "The leaderboard and the awards night", art: "sunburst", palette: PALETTES.dusk },
+  { to: "/vip", title: "VIP Lounge", text: "Your card, your fortune, the vault", art: "spotlight", palette: PALETTES.royal },
+  { to: "/timeline", title: "Previously on OwenSlots", text: "The story so far", art: "archive", palette: PALETTES.steel },
+  { to: "/specials#bonus-hunts", title: "The Bonus Hunt Room", text: "Six chapters of the hunt", art: "map", palette: PALETTES.ember },
+  { to: "/specials#chat", title: "Message Wall", text: "Leave a message for Owen", art: "community", palette: PALETTES.emerald },
+  { to: "/vip#vault", title: "The Gift Vault", text: "One more thing, waiting for you", art: "vault", palette: PALETTES.midnight },
+];
+
+function ExploreTile({ item }: { item: (typeof EXPLORE)[number] }) {
+  const { play } = useSound();
+  return (
+    <Link to={item.to} onClick={() => play("click")} className="tile group relative block aspect-video w-[clamp(15rem,62vw,20rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-ink-3 ring-1 ring-white/[0.06] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-14px_rgba(217,161,78,.55)] hover:ring-[1.5px] hover:ring-gold">
+      <PosterArt art={item.art} palette={item.palette} variant="landscape" className="absolute inset-0 transition duration-700 group-hover:scale-105" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
+      <div className="absolute inset-x-4 bottom-3.5">
+        <p className="text-base font-semibold text-white">{item.title}</p>
+        <p className="text-xs text-white/60">{item.text}</p>
+      </div>
+    </Link>
+  );
+}
+
+/** The rows on the home page. Each one leads to its own page. */
 export default function MovieCarousel() {
   const { myList, openMovie, openPost } = useApp();
   const { play } = useSound();
-  const saved = myList
-    .map((key) => (key.startsWith("x:") ? X_POSTS.find((p) => p.id === key.slice(2)) : MOVIES.find((m) => m.id === key)))
-    .filter(Boolean) as (Movie | XPost)[];
-  const isPost = (x: Movie | XPost): x is XPost => !("title" in x && "genres" in x);
+  const saved = useSaved(myList);
   const movieTile = (m: Movie) => <MovieCard movie={m} onOpen={() => (play("click"), openMovie(m.id))} />;
   const postTile = (p: XPost) => <ClipTile post={p} onOpen={() => (play("click"), openPost(p.id))} />;
 
   return (
     <div className="relative z-10 -mt-20 sm:-mt-24">
-      <Row id="latest" title="Latest Clips" sub="Straight from Owen's X, newest first" count={X_POSTS.length}>
+      <Row id="latest-row" title="Latest Clips" sub="Straight from Owen's X, newest first" count={X_POSTS.length} href="/clips">
         {X_POSTS.map((p) => (
           <div role="listitem" key={p.id}>
             {postTile(p)}
@@ -78,7 +108,7 @@ export default function MovieCarousel() {
         ))}
       </Row>
       {saved.length > 0 && (
-        <Row id="my-list" title="My List" count={saved.length}>
+        <Row id="my-list-row" title="My List" count={saved.length} href="/my-list">
           {saved.map((x) => (
             <div role="listitem" key={isPost(x) ? `x${x.id}` : x.id}>
               {isPost(x) ? postTile(x) : movieTile(x)}
@@ -86,14 +116,21 @@ export default function MovieCarousel() {
           ))}
         </Row>
       )}
-      <Row id="community" title="Giveaways & Milestones" sub="What Owen has given back, and what he's built" count={COMMUNITY.length}>
+      <Row id="community-row" title="Giveaways & Milestones" sub="What Owen has given back, and what he's built" count={COMMUNITY.length} href="/giveaways">
         {COMMUNITY.map((c) => (
           <div role="listitem" key={c.id}>
             <CommunityTile item={c} />
           </div>
         ))}
       </Row>
-      <Row id="originals" title="OwenSlots Originals" sub="Tribute productions made for this site" count={MOVIES.length}>
+      <Row id="explore-row" title="Explore" sub="The specials, the awards and the lounge" count={EXPLORE.length}>
+        {EXPLORE.map((e) => (
+          <div role="listitem" key={e.to}>
+            <ExploreTile item={e} />
+          </div>
+        ))}
+      </Row>
+      <Row id="originals-row" title="OwenSlots Originals" sub="Tribute productions made for this site" count={MOVIES.length} href="/originals">
         {MOVIES.map((m) => (
           <div role="listitem" key={m.id}>
             {movieTile(m)}
@@ -102,6 +139,13 @@ export default function MovieCarousel() {
       </Row>
     </div>
   );
+}
+
+export const isPost = (x: Movie | XPost): x is XPost => !("genres" in x);
+
+/** Resolves My List keys to Originals and X posts. */
+export function useSaved(myList: string[]) {
+  return myList.map((key) => (key.startsWith("x:") ? X_POSTS.find((p) => p.id === key.slice(2)) : MOVIES.find((m) => m.id === key))).filter(Boolean) as (Movie | XPost)[];
 }
 
 export function MovieModal({ id, onClose }: { id: string | null; onClose: () => void }) {

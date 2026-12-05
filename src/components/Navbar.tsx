@@ -9,7 +9,9 @@ import {
   Dices,
   ExternalLink,
   Gift,
+  History,
   Home,
+  LayoutGrid,
   Music,
   PartyPopper,
   RotateCcw,
@@ -18,62 +20,47 @@ import {
   Trophy,
   Volume2,
   VolumeX,
+  X,
 } from "lucide-react";
 import { Logo, Monogram, OwenPortrait } from "./ui";
 import { useSound } from "../lib/sound";
 import { goTo, useApp } from "../lib/app";
+import { Link, usePath } from "../lib/router";
 import { store } from "../lib/storage";
 import { OWEN } from "../config";
 
 type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
+type Item = { to: string; label: string; icon: Icon };
 
 /** Tabs across the top bar. */
 export const NAV = [
-  { id: "originals", label: "Originals" },
-  { id: "latest", label: "Clips" },
-  { id: "history", label: "Timeline" },
-  { id: "slot", label: "Specials" },
+  { to: "/", label: "Home" },
+  { to: "/clips", label: "Clips" },
+  { to: "/originals", label: "Originals" },
+  { to: "/giveaways", label: "Giveaways" },
+  { to: "/specials", label: "Specials" },
 ];
 
 /** Icons down the side rail (desktop). */
-const RAIL: { id: string; label: string; icon: Icon }[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "originals", label: "Originals", icon: Compass },
-  { id: "my-list", label: "My List", icon: Bookmark },
-  { id: "latest", label: "Clips", icon: Clapperboard },
-  { id: "community", label: "Giveaways", icon: Gift },
-  { id: "slot", label: "The Golden Machine", icon: Dices },
-  { id: "hall-of-fame", label: "Hall of Fame", icon: Trophy },
-  { id: "vip", label: "VIP Lounge", icon: Crown },
+const RAIL: Item[] = [
+  { to: "/", label: "Home", icon: Home },
+  { to: "/clips", label: "Clips", icon: Clapperboard },
+  { to: "/originals", label: "Originals", icon: Compass },
+  { to: "/my-list", label: "My List", icon: Bookmark },
+  { to: "/giveaways", label: "Giveaways", icon: Gift },
+  { to: "/timeline", label: "Timeline", icon: History },
+  { to: "/specials", label: "Specials", icon: Dices },
+  { to: "/hall-of-fame", label: "Hall of Fame", icon: Trophy },
+  { to: "/vip", label: "VIP Lounge", icon: Crown },
 ];
 
-/** Bottom tab bar (phones). */
-const TABS: { id: string; label: string; icon: Icon }[] = [
-  { id: "home", label: "Home", icon: Home },
-  { id: "originals", label: "Originals", icon: Compass },
-  { id: "latest", label: "Clips", icon: Clapperboard },
-  { id: "community", label: "Giveaways", icon: Gift },
-  { id: "vip", label: "VIP", icon: Crown },
+/** Bottom tab bar (phones). The rest live under More. */
+const TABS: Item[] = [
+  { to: "/", label: "Home", icon: Home },
+  { to: "/clips", label: "Clips", icon: Clapperboard },
+  { to: "/specials", label: "Specials", icon: Dices },
+  { to: "/my-list", label: "My List", icon: Bookmark },
 ];
-
-const WATCHED = Array.from(new Set([...NAV, ...RAIL, ...TABS].map((n) => n.id)));
-
-function useActiveSection() {
-  const [active, setActive] = useState("home");
-  useEffect(() => {
-    const els = WATCHED.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (vis) setActive(vis.target.id);
-      },
-      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-  return active;
-}
 
 function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
   const ref = useRef<T>(null);
@@ -93,9 +80,10 @@ function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const active = useActiveSection();
+  const [more, setMore] = useState(false);
+  const path = usePath();
   const { play } = useSound();
-  const { myList, openFinale, replayIntro } = useApp();
+  const { openFinale, replayIntro } = useApp();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -104,56 +92,56 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const go = (id: string) => {
-    play("click");
-    goTo(id === "my-list" && !myList.length ? "originals" : id);
-  };
+  useEffect(() => setMore(false), [path]);
+
+  const tip = "pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-ink-3 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:opacity-100 group-focus-visible:opacity-100";
+  const inMore = !TABS.some((t) => t.to === path);
 
   return (
     <>
       {/* Side rail */}
-      <aside className="fixed inset-y-0 left-0 z-[91] hidden w-[76px] flex-col items-center border-r border-white/[0.06] bg-ink py-5 md:flex" aria-label="Sections">
-        <button onClick={() => go("home")} aria-label="OwenFlix home" className="rounded-xl transition hover:scale-105">
+      <aside className="fixed inset-y-0 left-0 z-[91] hidden w-[76px] flex-col items-center border-r border-white/[0.06] bg-ink py-5 md:flex" aria-label="Pages">
+        <Link to="/" onClick={() => play("click")} aria-label="OwenFlix home" className="rounded-xl transition hover:scale-105">
           <Monogram className="size-10" />
-        </button>
-        <nav className="mt-14 flex flex-col items-center gap-2">
-          {RAIL.map(({ id, label, icon: I }) => {
-            const on = active === id;
+        </Link>
+        <nav className="no-scrollbar mt-10 flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-visible py-1">
+          {RAIL.map(({ to, label, icon: I }) => {
+            const on = path === to;
             return (
-              <button key={id} onClick={() => go(id)} aria-label={label} aria-current={on ? "true" : undefined} className={`group relative grid size-11 place-items-center rounded-xl transition ${on ? "bg-gold/10 text-gold" : "text-white/45 hover:bg-white/5 hover:text-white"}`}>
+              <Link key={to} to={to} onClick={() => play("click")} aria-label={label} aria-current={on ? "page" : undefined} className={`group relative grid size-11 shrink-0 place-items-center rounded-xl transition ${on ? "bg-gold/10 text-gold" : "text-white/45 hover:bg-white/5 hover:text-white"}`}>
                 <I className="size-[21px]" strokeWidth={1.7} />
                 {on && <motion.span layoutId="rail-dot" className="absolute -left-[17px] h-6 w-[3px] rounded-r-full bg-gold shadow-[0_0_12px_rgba(217,161,78,.9)]" />}
-                <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-ink-3 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:opacity-100 group-focus-visible:opacity-100">{label}</span>
-              </button>
+                <span className={tip}>{label}</span>
+              </Link>
             );
           })}
         </nav>
-        <div className="mt-auto flex flex-col items-center gap-2">
+        <div className="mt-3 flex flex-col items-center gap-1.5">
           {[
             { label: "The grand finale", icon: PartyPopper, fn: openFinale },
             { label: "Replay the intro", icon: RotateCcw, fn: replayIntro },
           ].map(({ label, icon: I, fn }) => (
             <button key={label} onClick={() => (play("click"), fn())} aria-label={label} className="group relative grid size-11 place-items-center rounded-xl text-white/45 transition hover:bg-white/5 hover:text-white">
               <I className="size-[21px]" strokeWidth={1.7} />
-              <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-ink-3 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:opacity-100 group-focus-visible:opacity-100">{label}</span>
+              <span className={tip}>{label}</span>
             </button>
           ))}
         </div>
       </aside>
 
       {/* Top bar */}
-      <header className={`fixed left-0 right-0 top-0 z-[90] transition-colors duration-300 md:left-[76px] ${scrolled ? "border-b border-white/[0.06] bg-ink/85 backdrop-blur-xl" : "bg-gradient-to-b from-black/70 to-transparent"}`}>
+      <header className={`fixed left-0 right-0 top-0 z-[90] transition-colors duration-300 md:left-[76px] ${scrolled || path !== "/" ? "border-b border-white/[0.06] bg-ink/85 backdrop-blur-xl" : "bg-gradient-to-b from-black/70 to-transparent"}`}>
         <div className="flex h-16 items-center gap-6 px-[clamp(1.1rem,4vw,3.5rem)] sm:h-[76px]">
-          <button onClick={() => go("home")} aria-label="OwenFlix home" className="flex shrink-0 items-center gap-2.5">
+          <Link to="/" onClick={() => play("click")} aria-label="OwenFlix home" className="flex shrink-0 items-center gap-2.5">
             <Monogram className="size-8 md:hidden" />
             <Logo />
-          </button>
+          </Link>
 
-          <nav className="mx-auto hidden items-center gap-10 lg:flex" aria-label="Main">
+          <nav className="mx-auto hidden items-center gap-9 lg:flex" aria-label="Main">
             {NAV.map((n) => {
-              const on = active === n.id;
+              const on = path === n.to;
               return (
-                <button key={n.id} onClick={() => go(n.id)} aria-current={on ? "true" : undefined} className={`relative py-2 text-[0.95rem] transition ${on ? "font-medium text-white" : "text-white/60 hover:text-white"}`}>
+                <Link key={n.to} to={n.to} onClick={() => play("click")} aria-current={on ? "page" : undefined} className={`relative py-2 text-[0.95rem] transition ${on ? "font-medium text-white" : "text-white/60 hover:text-white"}`}>
                   {n.label}
                   {on && (
                     <motion.span layoutId="tab-glow" className="absolute -bottom-2 left-1/2 h-[6px] w-8 -translate-x-1/2">
@@ -161,7 +149,7 @@ export default function Navbar() {
                       <span className="absolute -inset-x-2 -bottom-1 h-4 rounded-full bg-gold/40 blur-md" />
                     </motion.span>
                   )}
-                </button>
+                </Link>
               );
             })}
           </nav>
@@ -171,21 +159,64 @@ export default function Navbar() {
       </header>
 
       {/* Bottom tab bar (phones) */}
-      <nav className="fixed inset-x-0 bottom-0 z-[90] border-t border-white/[0.07] bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Sections">
+      <nav className="fixed inset-x-0 bottom-0 z-[92] border-t border-white/[0.07] bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Pages">
         <ul className="grid grid-cols-5">
-          {TABS.map(({ id, label, icon: I }) => {
-            const on = active === id;
+          {TABS.map(({ to, label, icon: I }) => {
+            const on = path === to && !more;
             return (
-              <li key={id}>
-                <button onClick={() => go(id)} aria-current={on ? "true" : undefined} className={`flex w-full flex-col items-center gap-1 py-2.5 text-[0.65rem] transition ${on ? "text-gold" : "text-white/50"}`}>
+              <li key={to}>
+                <Link to={to} onClick={() => play("click")} aria-current={on ? "page" : undefined} className={`flex w-full flex-col items-center gap-1 py-2.5 text-[0.65rem] transition ${on ? "text-gold" : "text-white/50"}`}>
                   <I className="size-[21px]" strokeWidth={1.7} />
                   {label}
-                </button>
+                </Link>
               </li>
             );
           })}
+          <li>
+            <button onClick={() => (play("click"), setMore((v) => !v))} aria-expanded={more} aria-label="More pages" className={`flex w-full flex-col items-center gap-1 py-2.5 text-[0.65rem] transition ${more || inMore ? "text-gold" : "text-white/50"}`}>
+              {more ? <X className="size-[21px]" strokeWidth={1.7} /> : <LayoutGrid className="size-[21px]" strokeWidth={1.7} />}
+              More
+            </button>
+          </li>
         </ul>
       </nav>
+
+      {/* "More" sheet (phones) */}
+      <AnimatePresence>
+        {more && (
+          <motion.div className="fixed inset-0 z-[91] md:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMore(false)} />
+            <motion.div
+              role="dialog"
+              aria-label="More pages"
+              className="absolute inset-x-0 bottom-0 rounded-t-3xl border-t border-white/10 bg-ink-2 px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/15" />
+              <div className="grid grid-cols-3 gap-2">
+                {RAIL.filter((r) => !TABS.some((t) => t.to === r.to)).map(({ to, label, icon: I }) => (
+                  <Link key={to} to={to} onClick={() => play("click")} aria-current={path === to ? "page" : undefined} className={`flex flex-col items-center gap-2 rounded-2xl border px-2 py-4 text-center text-xs transition ${path === to ? "border-gold/50 bg-gold/10 text-gold" : "border-white/[0.07] bg-white/[0.02] text-white/80"}`}>
+                    <I className="size-6" strokeWidth={1.6} />
+                    {label}
+                  </Link>
+                ))}
+                {[
+                  { label: "Grand finale", icon: PartyPopper, fn: openFinale },
+                  { label: "Replay intro", icon: RotateCcw, fn: replayIntro },
+                ].map(({ label, icon: I, fn }) => (
+                  <button key={label} onClick={() => (play("click"), setMore(false), fn())} className="flex flex-col items-center gap-2 rounded-2xl border border-white/[0.07] bg-white/[0.02] px-2 py-4 text-xs text-white/80">
+                    <I className="size-6 text-gold" strokeWidth={1.6} />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

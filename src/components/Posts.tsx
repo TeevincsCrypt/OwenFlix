@@ -18,7 +18,7 @@ export function XLogo({ className = "" }: { className?: string }) {
 }
 
 const tile =
-  "group relative block aspect-[4/5] w-[clamp(8.75rem,34vw,11.75rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-ink-3 text-left ring-1 ring-white/[0.06] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-14px_rgba(217,161,78,.55)] hover:ring-[1.5px] hover:ring-gold focus-visible:ring-[1.5px] focus-visible:ring-gold";
+  "tile group relative block aspect-[4/5] w-[clamp(8.75rem,34vw,11.75rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-ink-3 text-left ring-1 ring-white/[0.06] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-14px_rgba(217,161,78,.55)] hover:ring-[1.5px] hover:ring-gold focus-visible:ring-[1.5px] focus-visible:ring-gold";
 
 // ---------------------------------------------------------------- Video tile
 export function ClipTile({ post, onOpen }: { post: XPost; onOpen: () => void }) {
