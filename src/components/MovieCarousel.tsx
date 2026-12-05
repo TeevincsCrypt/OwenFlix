@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, Film, Play } from "lucide-react";
 import MovieCard from "./MovieCard";
+import { ClipTile, CommunityTile } from "./Posts";
+import { X_POSTS, type XPost } from "../data/posts";
+import { COMMUNITY } from "../data/community";
 import { PosterArt } from "./PosterArt";
 import { Disclaimer, Modal } from "./ui";
 import { MOVIES, type Movie } from "../data/movies";
@@ -9,11 +12,10 @@ import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
 import { OWEN } from "../config";
 
-/** A titled, horizontally scrolling row of posters. */
-export function PosterRow({ id, title, movies }: { id: string; title: string; movies: Movie[] }) {
+/** A titled, horizontally scrolling row of tiles. */
+export function Row({ id, title, sub, children, count }: { id: string; title: string; sub?: string; children: ReactNode; count: number }) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
-  const { openMovie } = useApp();
   const { play } = useSound();
 
   const update = () => {
@@ -21,7 +23,7 @@ export function PosterRow({ id, title, movies }: { id: string; title: string; mo
     if (!el) return;
     setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
   };
-  useEffect(update, [movies.length]);
+  useEffect(update, [count]);
 
   const scroll = (dir: number) => {
     play("tick");
@@ -33,11 +35,14 @@ export function PosterRow({ id, title, movies }: { id: string; title: string; mo
 
   return (
     <section id={id} className="relative py-5 sm:py-7" aria-labelledby={`${id}-title`}>
-      <div className="flex items-center justify-between px-[clamp(1.1rem,4vw,3.5rem)]">
-        <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
-          {title}
-        </h2>
-        <div className="hidden gap-2 sm:flex">
+      <div className="flex items-end justify-between gap-4 px-[clamp(1.1rem,4vw,3.5rem)]">
+        <div>
+          <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+            {title}
+          </h2>
+          {sub && <p className="mt-1 text-xs text-white/45 sm:text-sm">{sub}</p>}
+        </div>
+        <div className="hidden shrink-0 gap-2 sm:flex">
           <button onClick={() => scroll(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`} className={arrow}>
             <ChevronLeft className="size-4" />
           </button>
@@ -47,25 +52,54 @@ export function PosterRow({ id, title, movies }: { id: string; title: string; mo
         </div>
       </div>
       <div ref={track} onScroll={update} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[clamp(1.1rem,4vw,3.5rem)] pb-8 pt-5 [scroll-padding-inline:clamp(1.1rem,4vw,3.5rem)] sm:gap-5" role="list" aria-label={title}>
-        {movies.map((m) => (
-          <div role="listitem" key={m.id}>
-            <MovieCard movie={m} onOpen={() => (play("click"), openMovie(m.id))} />
-          </div>
-        ))}
+        {children}
       </div>
     </section>
   );
 }
 
 export default function MovieCarousel() {
-  const { myList } = useApp();
-  const saved = myList.map((id) => MOVIES.find((m) => m.id === id)).filter(Boolean) as Movie[];
-  const fromClips = MOVIES.filter((m) => m.clipId);
+  const { myList, openMovie, openPost } = useApp();
+  const { play } = useSound();
+  const saved = myList
+    .map((key) => (key.startsWith("x:") ? X_POSTS.find((p) => p.id === key.slice(2)) : MOVIES.find((m) => m.id === key)))
+    .filter(Boolean) as (Movie | XPost)[];
+  const isPost = (x: Movie | XPost): x is XPost => !("title" in x && "genres" in x);
+  const movieTile = (m: Movie) => <MovieCard movie={m} onOpen={() => (play("click"), openMovie(m.id))} />;
+  const postTile = (p: XPost) => <ClipTile post={p} onOpen={() => (play("click"), openPost(p.id))} />;
+
   return (
     <div className="relative z-10 -mt-20 sm:-mt-24">
-      <PosterRow id="originals" title="Popular Originals" movies={MOVIES} />
-      {saved.length > 0 && <PosterRow id="my-list" title="My List" movies={saved} />}
-      <PosterRow id="based-on-clips" title="Based on Real Clips" movies={fromClips} />
+      <Row id="latest" title="Latest Clips" sub="Straight from Owen's X, newest first" count={X_POSTS.length}>
+        {X_POSTS.map((p) => (
+          <div role="listitem" key={p.id}>
+            {postTile(p)}
+          </div>
+        ))}
+      </Row>
+      {saved.length > 0 && (
+        <Row id="my-list" title="My List" count={saved.length}>
+          {saved.map((x) => (
+            <div role="listitem" key={isPost(x) ? `x${x.id}` : x.id}>
+              {isPost(x) ? postTile(x) : movieTile(x)}
+            </div>
+          ))}
+        </Row>
+      )}
+      <Row id="community" title="Giveaways & Milestones" sub="What Owen has given back, and what he's built" count={COMMUNITY.length}>
+        {COMMUNITY.map((c) => (
+          <div role="listitem" key={c.id}>
+            <CommunityTile item={c} />
+          </div>
+        ))}
+      </Row>
+      <Row id="originals" title="OwenSlots Originals" sub="Tribute productions made for this site" count={MOVIES.length}>
+        {MOVIES.map((m) => (
+          <div role="listitem" key={m.id}>
+            {movieTile(m)}
+          </div>
+        ))}
+      </Row>
     </div>
   );
 }

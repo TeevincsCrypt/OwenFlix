@@ -8,6 +8,7 @@ import {
   Crown,
   Dices,
   ExternalLink,
+  Gift,
   Home,
   Music,
   PartyPopper,
@@ -29,7 +30,7 @@ type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
 /** Tabs across the top bar. */
 export const NAV = [
   { id: "originals", label: "Originals" },
-  { id: "archives", label: "Clips" },
+  { id: "latest", label: "Clips" },
   { id: "history", label: "Timeline" },
   { id: "slot", label: "Specials" },
 ];
@@ -39,7 +40,8 @@ const RAIL: { id: string; label: string; icon: Icon }[] = [
   { id: "home", label: "Home", icon: Home },
   { id: "originals", label: "Originals", icon: Compass },
   { id: "my-list", label: "My List", icon: Bookmark },
-  { id: "archives", label: "Clips", icon: Clapperboard },
+  { id: "latest", label: "Clips", icon: Clapperboard },
+  { id: "community", label: "Giveaways", icon: Gift },
   { id: "slot", label: "The Golden Machine", icon: Dices },
   { id: "hall-of-fame", label: "Hall of Fame", icon: Trophy },
   { id: "vip", label: "VIP Lounge", icon: Crown },
@@ -49,8 +51,8 @@ const RAIL: { id: string; label: string; icon: Icon }[] = [
 const TABS: { id: string; label: string; icon: Icon }[] = [
   { id: "home", label: "Home", icon: Home },
   { id: "originals", label: "Originals", icon: Compass },
-  { id: "archives", label: "Clips", icon: Clapperboard },
-  { id: "slot", label: "Specials", icon: Dices },
+  { id: "latest", label: "Clips", icon: Clapperboard },
+  { id: "community", label: "Giveaways", icon: Gift },
   { id: "vip", label: "VIP", icon: Crown },
 ];
 

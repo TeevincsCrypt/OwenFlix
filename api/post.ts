@@ -1,0 +1,63 @@
+/**
+ * GET /api/post?id=<post id>
+ * Returns the caption and thumbnail of one of Owen's X posts listed in src/data/posts.ts.
+ * Runs on Vercel at the edge and only answers for those posts, so it is not an open proxy.
+ * Promo codes and links are stripped from captions to keep the site non-commercial.
+ */
+import { X_POSTS } from "../src/data/posts";
+
+export const config = { runtime: "edge" };
+
+const ALLOWED = new Set(X_POSTS.map((p) => p.id));
+
+/** The token X's own embed code sends with this request. */
+const token = (id: string) => ((Number(id) / 1e15) * Math.PI).toString(36).replace(/(0+|\.)/g, "");
+
+const json = (body: unknown, status = 200, cache = "public, s-maxage=3600, stale-while-revalidate=86400") =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? cache : "public, s-maxage=300" } });
+
+const decode = (s: string) => s.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+
+export function cleanCaption(raw: string, range?: [number, number]): string {
+  const chars = Array.from(raw);
+  const visible = range ? chars.slice(range[0], range[1]).join("") : raw;
+  return decode(visible)
+    .replace(/\bhttps?\S*/g, "")
+    .replace(/\b(?:use\s+)?(?:promo\s+)?code\s*[:\-]?\s*["“]?[\w-]+["”]?/gi, "")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+}
+
+interface Media {
+  media_url_https?: string;
+  type?: string;
+  original_info?: { width: number; height: number };
+}
+
+export default async function handler(req: Request) {
+  const id = new URL(req.url).searchParams.get("id") ?? "";
+  if (!ALLOWED.has(id)) return json({ error: "Unknown post" }, 404);
+  try {
+    const r = await fetch(`https://cdn.syndication.twimg.com/tweet-result?id=${id}&lang=en&token=${token(id)}`, {
+      headers: { "user-agent": "Mozilla/5.0 (compatible; OwenFlix/1.0)" },
+    });
+    if (!r.ok) return json({ error: `X answered ${r.status}` }, 502);
+    const t = await r.json();
+    if (!t || t.__typename === "TweetTombstone") return json({ error: "Post unavailable" }, 404);
+    const media: Media | undefined = t.mediaDetails?.find((m: Media) => m.type === "video" || m.type === "animated_gif") ?? t.mediaDetails?.[0];
+    return json({
+      id,
+      text: cleanCaption(t.text ?? "", t.display_text_range),
+      createdAt: t.created_at ?? null,
+      thumb: media?.media_url_https ?? t.video?.poster ?? null,
+      width: media?.original_info?.width ?? null,
+      height: media?.original_info?.height ?? null,
+      likes: typeof t.favorite_count === "number" ? t.favorite_count : null,
+      replies: typeof t.conversation_count === "number" ? t.conversation_count : null,
+    });
+  } catch {
+    return json({ error: "Could not reach X" }, 502);
+  }
+}

@@ -3,40 +3,25 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Play, Plus } from "lucide-react";
 import { PosterArt } from "./PosterArt";
 import { MOVIES, type Movie } from "../data/movies";
+import { X_POSTS, formatPostDate, type XPost } from "../data/posts";
+import { headline, loadPost, type PostData } from "../lib/xpost";
 import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
 import { asset } from "../config";
 
-interface Slide {
-  key: string;
-  tag: string;
-  title: string;
-  description: string;
-  movie: Movie;
-  trailer?: boolean;
-}
+type Slide =
+  | { kind: "experience"; key: string; movie: Movie }
+  | { kind: "post"; key: string; post: XPost; n: number };
 
-const byId = (id: string) => MOVIES.find((m) => m.id === id)!;
-
-/** The featured carousel. Edit the order here; each slide uses an Original from data/movies.ts. */
+/** The featured carousel: the tribute itself, then Owen's newest clips from data/posts.ts. */
 const SLIDES: Slide[] = [
-  {
-    key: "experience",
-    tag: "OwenSlots Original",
-    title: "The Owen Slots Experience",
-    description: "From legendary spins to unforgettable streams, every session has a story. A tribute made for Owen.",
-    movie: byId("the-slot-king"),
-    trailer: true,
-  },
-  ...["highway-to-hell", "apocalypse", "fire-portals", "midas-touch", "the-next-session"].map((id) => {
-    const m = byId(id);
-    return { key: m.id, tag: m.clipId ? "Based on a real clip" : (m.badge ?? "Original"), title: m.title, description: `${m.description} ${m.logline}`, movie: m };
-  }),
+  { kind: "experience", key: "experience", movie: MOVIES.find((m) => m.id === "the-slot-king")! },
+  ...X_POSTS.slice(0, 4).map((post, n) => ({ kind: "post" as const, key: post.id, post, n })),
 ];
 
 const AUTO_MS = 8000;
 
-function Backdrop({ movie }: { movie: Movie }) {
+function ArtBackdrop({ movie }: { movie: Movie }) {
   const [failed, setFailed] = useState(false);
   if (movie.backdrop && !failed) return <img src={asset(movie.backdrop)} alt="" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />;
   return (
@@ -47,13 +32,29 @@ function Backdrop({ movie }: { movie: Movie }) {
   );
 }
 
+/** A post's video thumbnail: blurred to fill the frame, sharp on the right. */
+function ThumbBackdrop({ src }: { src: string }) {
+  return (
+    <>
+      <img src={src} alt="" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl" />
+      <img src={src} alt="" referrerPolicy="no-referrer" className="absolute inset-y-0 right-0 h-full w-full object-cover sm:w-[62%] sm:[mask-image:linear-gradient(to_right,transparent,#000_35%)]" />
+    </>
+  );
+}
+
+const FALLBACK_ART = MOVIES.find((m) => m.id === "max-win-chronicles")!;
+
 export default function Hero() {
-  const { openTrailer, openMovie, myList, toggleList } = useApp();
+  const { openTrailer, openPost, myList, toggleList } = useApp();
   const { play } = useSound();
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [posts, setPosts] = useState<Record<string, PostData | null>>({});
   const slide = SLIDES[i];
-  const saved = myList.includes(slide.movie.id);
+
+  useEffect(() => {
+    SLIDES.forEach((s) => s.kind === "post" && void loadPost(s.post.id).then((d) => setPosts((p) => ({ ...p, [s.post.id]: d }))));
+  }, []);
 
   const go = useCallback((d: number) => setI((v) => (v + d + SLIDES.length) % SLIDES.length), []);
 
@@ -62,6 +63,34 @@ export default function Hero() {
     const t = window.setTimeout(() => go(1), AUTO_MS);
     return () => clearTimeout(t);
   }, [i, paused, go]);
+
+  const view =
+    slide.kind === "experience"
+      ? {
+          tag: "OwenSlots Original",
+          title: "The Owen Slots Experience",
+          description: "From legendary spins to unforgettable streams, every session has a story. A tribute made for Owen.",
+          backdrop: <ArtBackdrop movie={slide.movie} />,
+          watch: openTrailer,
+          listKey: slide.movie.id,
+          name: slide.movie.title,
+        }
+      : (() => {
+          const d = posts[slide.post.id];
+          const date = formatPostDate(slide.post.date);
+          const caption = slide.post.title ?? (d?.text ? headline(d.text, 64) : "");
+          const rest = d?.text ? d.text.replace(/\s+/g, " ").slice(caption.length).trim() : "";
+          return {
+            tag: slide.n === 0 ? "Newest clip" : "Latest clip",
+            title: caption || `New on X · ${formatPostDate(slide.post.date, false)}`,
+            description: rest ? (rest.length > 170 ? `${rest.slice(0, 169)}…` : rest) : `Posted by Owen on X, ${date}. Hit Watch Now to play it right here.`,
+            backdrop: d?.thumb ? <ThumbBackdrop src={d.thumb} /> : <ArtBackdrop movie={FALLBACK_ART} />,
+            watch: () => openPost(slide.post.id),
+            listKey: `x:${slide.post.id}`,
+            name: `the clip from ${date}`,
+          };
+        })();
+  const saved = myList.includes(view.listKey);
 
   return (
     <section
@@ -77,7 +106,7 @@ export default function Hero() {
       {/* Backdrop */}
       <AnimatePresence initial={false}>
         <motion.div key={slide.key} className="absolute inset-0 -z-20" initial={{ opacity: 0, scale: 1.06 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ opacity: { duration: 0.9 }, scale: { duration: AUTO_MS / 1000 + 1, ease: "linear" } }}>
-          <Backdrop movie={slide.movie} />
+          {view.backdrop}
         </motion.div>
       </AnimatePresence>
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/75 to-transparent sm:via-ink/55" />
@@ -90,21 +119,21 @@ export default function Hero() {
           <AnimatePresence mode="wait">
             <motion.div key={slide.key} initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }} className="max-w-2xl" aria-live="polite">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-ruby/80 px-2.5 py-0.5 text-xs font-medium text-ruby">
-                <span className="size-1.5 rounded-full bg-ruby" /> {slide.tag}
+                <span className="size-1.5 rounded-full bg-ruby" /> {view.tag}
               </span>
-              <h1 className="mt-4 text-[clamp(2.3rem,5.2vw,4.2rem)] font-semibold leading-[1.08] tracking-tight text-white">{slide.title}</h1>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65 sm:text-[0.95rem]">{slide.description}</p>
+              <h1 className="mt-4 text-[clamp(2.3rem,5.2vw,4.2rem)] font-semibold leading-[1.08] tracking-tight text-white">{view.title}</h1>
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65 sm:text-[0.95rem]">{view.description}</p>
             </motion.div>
           </AnimatePresence>
 
           <div className="mt-8 flex items-center gap-4">
-            <button onClick={() => (play("click"), slide.trailer ? openTrailer() : openMovie(slide.movie.id))} className="btn-gold min-w-[9.5rem]">
+            <button onClick={() => (play("click"), view.watch())} className="btn-gold min-w-[9.5rem]">
               <Play className="size-4 fill-current" /> Watch Now
             </button>
             <button
-              onClick={() => (play(saved ? "click" : "coin"), toggleList(slide.movie.id))}
+              onClick={() => (play(saved ? "click" : "coin"), toggleList(view.listKey))}
               aria-pressed={saved}
-              aria-label={saved ? `Remove ${slide.movie.title} from My List` : `Add ${slide.movie.title} to My List`}
+              aria-label={saved ? `Remove ${view.name} from My List` : `Add ${view.name} to My List`}
               title={saved ? "In My List" : "Add to My List"}
               className={`grid size-12 place-items-center rounded-xl border-[1.5px] transition hover:-translate-y-0.5 ${saved ? "border-gold bg-gold/15 text-gold" : "border-white/40 text-white hover:border-white hover:bg-white/10"}`}
             >

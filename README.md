@@ -30,7 +30,9 @@ The build in `dist/` is a static site. Upload that folder to Netlify, Vercel, Cl
 | **Cinematic intro** | Loading bar, golden light, particles, staged title reveal, sound cues, optional lounge music, *Skip intro* |
 | **App shell** | Streaming-app layout: icon side rail (desktop), top tabs, search, notifications, profile menu, and a bottom tab bar on phones |
 | **Featured carousel** | Full-width hero that rotates through Originals, with *Watch Now*, *+ My List* and arrows |
-| **Poster rows** | *Popular Originals*, *My List* (appears once you save something) and *Based on Real Clips* |
+| **Latest Clips** | Owen's video posts from X (newest first). Captions and thumbnails load live; tapping plays the post with X's official player |
+| **Giveaways & Milestones** | Giveaways, leaderboards and milestones he has posted publicly, each linking to the source |
+| **Poster rows** | *My List* (appears once you save something) and the *OwenSlots Originals* |
 | **Trailer** | A built-in 40-second animated trailer (9 scenes with sound). Can be swapped for a real video |
 | **Legendary Moments Archive** | The real clip titles, filterable by *Big Moments / Close Calls / Classic Sessions / The Funny Moments / The Unexpected* |
 | **Previously on OwenSlots…** | Documentary timeline with a scroll-drawn gold line, expandable entries and clip links |
@@ -54,6 +56,8 @@ Also: a sound and music toggle, a profile menu, a photo wall, a responsive layou
 | File | Edit it to change |
 |---|---|
 | `src/config.ts` | Owen's name, **photo**, links, trailer video, sign-off, and every personal message (VIP, vault, golden ticket, finale) |
+| `src/data/posts.ts` | **Latest Clips.** Paste a new X post ID at the top of the list |
+| `src/data/community.ts` | **Giveaways & Milestones.** Add new giveaways with where they were announced |
 | `src/data/clips.ts` | **The archive.** Add each clip's exact link, date, duration and thumbnail here |
 | `src/data/movies.ts` | The 10 Originals and the 6 Coming Soon posters |
 | `src/data/timeline.ts` | The timeline entries |
@@ -70,6 +74,9 @@ The clip **titles** come from the channel's publicly indexed archive. When this 
 - Dates are the **month-level reference points** supplied with the brief (e.g. "May 2025"). Three clips have no date yet.
 - Every clip without its own link points to the public clip archive: <https://streamscharts.com/channels/owenslots/clips?platform=kick>
 - To finish an entry, open the clip, copy its link into `url`, and fill in `date` and `duration`. Optionally add `embedUrl` (only if the platform allows embedding) and a `thumbnail` image in `public/images/`.
+
+### How the X clips load
+`api/post.ts` is a small Vercel function. For each post in `src/data/posts.ts` it fetches the caption and thumbnail from X (cached for an hour), strips links and promo codes, and refuses any post not in the list. Locally (`npm run dev`) the function isn't running, so tiles show just the date; everything works on Vercel. Playing a clip uses X's official embed.
 
 ### Use real poster and backdrop images
 The posters and the featured carousel use original drawn artwork. To use real images instead (only ones you have permission to use), put them in `public/images/` and set `poster` (portrait, about 4:5) or `backdrop` (wide, about 16:9) on an Original in `src/data/movies.ts`, e.g. `backdrop: "images/slot-king-wide.jpg"`. The carousel order is set at the top of `src/components/Hero.tsx`.

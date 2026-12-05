@@ -5,13 +5,15 @@ export interface AppActions {
   openFinale: () => void;
   openClip: (id: string) => void;
   openMovie: (id: string) => void;
+  /** Plays one of Owen's X videos (data/posts.ts). */
+  openPost: (id: string) => void;
   openSearch: () => void;
   replayIntro: () => void;
   foundTicket: boolean;
   setFoundTicket: (v: boolean) => void;
-  /** Originals saved with the "+" button, newest first. */
+  /** Items saved with the "+" button, newest first: Original ids, or "x:<post id>" for X videos. */
   myList: string[];
-  toggleList: (movieId: string) => void;
+  toggleList: (id: string) => void;
 }
 
 export const AppContext = createContext<AppActions | null>(null);

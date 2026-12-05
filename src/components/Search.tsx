@@ -7,6 +7,8 @@ import { CLIPS, formatClipDate } from "../data/clips";
 import { goTo, useApp } from "../lib/app";
 
 const SECTIONS = [
+  { id: "latest", title: "Latest Clips", text: "Owen's newest videos from X" },
+  { id: "community", title: "Giveaways & Milestones", text: "Giveaways, leaderboards and milestones" },
   { id: "originals", title: "OwenSlots Originals", text: "Ten tribute productions" },
   { id: "archives", title: "Legendary Moments", text: "The clip archive" },
   { id: "history", title: "Previously on OwenSlots", text: "The timeline" },
