@@ -29,33 +29,32 @@ export function Row({ id, title, sub, children, count, href }: { id: string; tit
     el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
   };
 
-  const arrow = "grid size-9 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-30";
+  const pad = "px-[clamp(1.1rem,4vw,3.5rem)]";
+  const edge = "absolute bottom-6 top-3 z-20 hidden w-[clamp(1.1rem,4vw,3.5rem)] place-items-center bg-black/55 text-white opacity-0 transition hover:bg-black/75 focus-visible:opacity-100 disabled:!hidden group-hover/row:opacity-100 sm:grid";
 
   return (
-    <section id={id} className="relative py-5 sm:py-7" aria-labelledby={`${id}-title`}>
-      <div className="flex items-end justify-between gap-4 px-[clamp(1.1rem,4vw,3.5rem)]">
-        <div>
-          <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
-            {title}
-          </h2>
-          {sub && <p className="mt-1 text-xs text-white/45 sm:text-sm">{sub}</p>}
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {href && (
-            <Link to={href} className="mr-1 inline-flex items-center gap-1 text-sm text-white/60 transition hover:text-gold">
-              See all <ChevronRight className="size-4" />
-            </Link>
-          )}
-          <button onClick={() => scroll(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`} className={`${arrow} hidden sm:grid`}>
-            <ChevronLeft className="size-4" />
-          </button>
-          <button onClick={() => scroll(1)} disabled={edges.end} aria-label={`Scroll ${title} right`} className={`${arrow} hidden sm:grid`}>
-            <ChevronRight className="size-4" />
-          </button>
-        </div>
+    <section id={id} className="group/row relative py-2 sm:py-3" aria-labelledby={`${id}-title`}>
+      <div className={`flex items-baseline gap-3 ${pad}`}>
+        <h2 id={`${id}-title`} className="text-lg font-semibold tracking-tight text-white sm:text-xl">
+          {title}
+        </h2>
+        {href && (
+          <Link to={href} className="inline-flex items-center gap-0.5 text-xs font-semibold text-gold transition sm:-translate-x-2 sm:opacity-0 sm:group-hover/row:translate-x-0 sm:group-hover/row:opacity-100 sm:focus-visible:opacity-100">
+            See all <ChevronRight className="size-3.5" />
+          </Link>
+        )}
+        {sub && <p className="hidden text-xs text-white/40 sm:block">{sub}</p>}
       </div>
-      <div ref={track} onScroll={update} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[clamp(1.1rem,4vw,3.5rem)] pb-8 pt-5 [scroll-padding-inline:clamp(1.1rem,4vw,3.5rem)] sm:gap-5" role="list" aria-label={title}>
-        {children}
+      <div className="relative">
+        <button onClick={() => scroll(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`} className={`${edge} left-0 rounded-r-md`}>
+          <ChevronLeft className="size-8 transition group-hover/row:scale-110" />
+        </button>
+        <div ref={track} onScroll={update} className={`no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth ${pad} pb-6 pt-3 [scroll-padding-inline:clamp(1.1rem,4vw,3.5rem)]`} role="list" aria-label={title}>
+          {children}
+        </div>
+        <button onClick={() => scroll(1)} disabled={edges.end} aria-label={`Scroll ${title} right`} className={`${edge} right-0 rounded-l-md`}>
+          <ChevronRight className="size-8 transition group-hover/row:scale-110" />
+        </button>
       </div>
     </section>
   );
@@ -75,11 +74,11 @@ const EXPLORE: { to: string; title: string; text: string; art: ArtKey; palette: 
 function ExploreTile({ item }: { item: (typeof EXPLORE)[number] }) {
   const { play } = useSound();
   return (
-    <Link to={item.to} onClick={() => play("click")} className="tile group relative block aspect-video w-[clamp(15rem,62vw,20rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-ink-3 ring-1 ring-white/[0.06] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-14px_rgba(217,161,78,.55)] hover:ring-[1.5px] hover:ring-gold">
+    <Link to={item.to} onClick={() => play("click")} className="tile group relative block aspect-video w-[clamp(10rem,44vw,22rem)] shrink-0 snap-start overflow-hidden rounded-md bg-ink-3 transition duration-300 ease-out hover:z-10 hover:scale-[1.05] hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:w-[30vw] lg:w-[16.4vw]">
       <PosterArt art={item.art} palette={item.palette} variant="landscape" className="absolute inset-0 transition duration-700 group-hover:scale-105" />
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
       <div className="absolute inset-x-4 bottom-3.5">
-        <p className="text-base font-semibold text-white">{item.title}</p>
+        <p className="text-sm font-semibold text-white sm:text-base">{item.title}</p>
         <p className="text-xs text-white/60">{item.text}</p>
       </div>
     </Link>
@@ -97,7 +96,7 @@ export default function HomeRows() {
 
   return (
     <div className="relative z-10 -mt-20 sm:-mt-24">
-      <Row id="latest-row" title="Latest Clips" sub="Straight from Owen's X, newest first" count={X_POSTS.length} href="/clips">
+      <Row id="latest-row" title="Trending Now" count={X_POSTS.length} href="/clips">
         {X_POSTS.map((p) => (
           <div role="listitem" key={p.id}>
             {postTile(p)}
@@ -105,7 +104,7 @@ export default function HomeRows() {
         ))}
       </Row>
       {pics.length > 0 && (
-        <Row id="pictures-row" title="Owen in pictures" sub="His profile photo and stills from his clips. Tap one to see it full size" count={pics.length}>
+        <Row id="pictures-row" title="Owen in Pictures" count={pics.length}>
           {pics.map((pic, n) => (
             <div role="listitem" key={pic.key}>
               <PictureTile pic={pic} onOpen={() => (play("click"), setViewing(n))} />
@@ -123,14 +122,14 @@ export default function HomeRows() {
           ))}
         </Row>
       )}
-      <Row id="community-row" title="Giveaways & Milestones" sub="What Owen has given back, and what he's built" count={COMMUNITY.length} href="/giveaways">
+      <Row id="community-row" title="Giveaways & Milestones" count={COMMUNITY.length} href="/giveaways">
         {COMMUNITY.map((c) => (
           <div role="listitem" key={c.id}>
             <CommunityTile item={c} />
           </div>
         ))}
       </Row>
-      <Row id="explore-row" title="Explore" sub="The specials, the awards and the lounge" count={EXPLORE.length}>
+      <Row id="explore-row" title="Explore OwenFlix" count={EXPLORE.length}>
         {EXPLORE.map((e) => (
           <div role="listitem" key={e.to}>
             <ExploreTile item={e} />

@@ -29,7 +29,7 @@ The build in `dist/` is a static site with one page per section (`/clips`, `/giv
 
 | Page | What's on it |
 |---|---|
-| `/` Home | Featured carousel (with Owen's photo on the tribute slide), then rows: Latest Clips, Owen in pictures, My List, Giveaways & Milestones, Explore |
+| `/` Home | Featured carousel (with Owen's photo on the tribute slide), then rows: Trending Now (his clips), Owen in Pictures, My List, Giveaways & Milestones, Explore OwenFlix |
 | `/clips` | Every clip from X (plays on the site) and the Legendary Moments archive |
 | `/giveaways` | Giveaways & Milestones |
 | `/timeline` | Previously on OwenSlots… |
@@ -48,8 +48,8 @@ The intro plays when someone opens the home page (once per visit); links straigh
 |---|---|
 | **Cinematic intro** | Loading bar, golden light, particles, staged title reveal with a narrator voiceover, sound cues, optional lounge music, *Skip intro* |
 | **Owen in pictures** | His X profile photo, any photos he attached to the listed posts and stills from his clips, with a full-screen viewer. Photos you add in `src/data/photos.ts` come first |
-| **App shell** | Streaming-app layout: icon side rail (desktop), top tabs, search, notifications, profile menu, and a bottom tab bar on phones |
-| **Featured carousel** | Full-width hero that opens with the tribute, then rotates through Owen's newest clips, with *Watch Now*, *+ My List* and arrows |
+| **App shell** | Streaming-service layout: a top bar with the logo and every page (a *Browse* menu on tablets), clear over the hero and solid once you scroll; search, notifications, profile menu; a bottom tab bar on phones |
+| **Featured carousel** | Full-bleed hero: the tribute (a wall of stills from his clips with his photo), then his newest clips. After a moment each clip plays silently in the background, with a mute toggle. *Play* and *More Info* (a details window with + My List and more clips), plus arrows and an 18+ tag |
 | **Latest Clips** | Owen's video posts from X (newest first). Captions, thumbnails and the videos themselves load live. Clips play right on the site in OwenFlix's own player, with next/previous, auto-play of the next clip and a *More moments* list |
 | **Giveaways & Milestones** | Giveaways, leaderboards and milestones he has posted publicly, each linking to the source |
 | **My List** | Clips saved with **+** (the row appears once you save something) |

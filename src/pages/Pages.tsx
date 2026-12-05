@@ -25,7 +25,7 @@ const pad = "px-[clamp(1.1rem,4vw,3.5rem)]";
 
 /** Clears the fixed top bar. */
 function Page({ children }: { children: ReactNode }) {
-  return <div className="pt-16 sm:pt-[76px]">{children}</div>;
+  return <div className="pt-16 lg:pt-[68px]">{children}</div>;
 }
 
 function PageHeader({ kicker, title, sub, children }: { kicker: string; title: ReactNode; sub?: ReactNode; children?: ReactNode }) {
@@ -40,9 +40,11 @@ function PageHeader({ kicker, title, sub, children }: { kicker: string; title: R
   );
 }
 
-function Grid({ id, label, children }: { id?: string; label: string; children: ReactNode }) {
+/** Clips use landscape tiles (`wide`), giveaways use poster tiles. */
+function Grid({ id, label, wide = false, children }: { id?: string; label: string; wide?: boolean; children: ReactNode }) {
+  const cols = wide ? "grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5" : "grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7";
   return (
-    <div id={id} role="list" aria-label={label} className={`grid grid-cols-2 gap-4 ${pad} pb-10 sm:grid-cols-3 sm:gap-5 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-7 [&_.tile]:!w-full`}>
+    <div id={id} role="list" aria-label={label} className={`grid ${cols} ${pad} pb-10 [&_.tile]:!w-full`}>
       {children}
     </div>
   );
@@ -81,7 +83,7 @@ export function ClipsPage() {
   return (
     <Page>
       <PageHeader kicker="Watch" title="Clips" sub="Owen's moments, playable right here. Newest first." />
-      <Grid id="latest" label="Latest clips">
+      <Grid id="latest" label="Latest clips" wide>
         {X_POSTS.map((p) => (
           <div role="listitem" key={p.id}>
             <ClipTile post={p} onOpen={() => (play("click"), openPost(p.id))} />
@@ -191,7 +193,7 @@ export function MyListPage() {
     <Page>
       <PageHeader kicker="Saved" title="My List" sub={saved.length ? `${saved.length} saved. Press + on a featured clip to add more.` : undefined} />
       {saved.length ? (
-        <Grid id="my-list" label="My List">
+        <Grid id="my-list" label="My List" wide>
           {saved.map((x) => (
             <div role="listitem" key={x.id}>
               <ClipTile post={x} onOpen={() => (play("click"), openPost(x.id))} />

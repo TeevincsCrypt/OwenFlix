@@ -28,7 +28,7 @@ export default function Layout() {
         Skip to content
       </a>
       <Navbar />
-      <div className="pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-[76px]">
+      <div className="pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0">
         <motion.main id="main" key={path} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }} className="min-h-[70svh]">
           <Page />
         </motion.main>

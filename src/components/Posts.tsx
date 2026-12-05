@@ -17,8 +17,21 @@ export function XLogo({ className = "" }: { className?: string }) {
   );
 }
 
-const tile =
-  "tile group relative block aspect-[4/5] w-[clamp(8.75rem,34vw,11.75rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-ink-3 text-left ring-1 ring-white/[0.06] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-14px_rgba(217,161,78,.55)] hover:ring-[1.5px] hover:ring-gold focus-visible:ring-[1.5px] focus-visible:ring-gold";
+const tileBase =
+  "tile group relative block shrink-0 snap-start overflow-hidden rounded-md bg-ink-3 text-left transition duration-300 ease-out hover:z-10 hover:scale-[1.05] hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold";
+/** Poster-shaped tile (giveaways and milestones). */
+const tile = `${tileBase} aspect-[4/5] w-[clamp(9rem,34vw,12.5rem)]`;
+/** Landscape tile for clips, about five and a half to a row on a laptop. */
+const wideTile = `${tileBase} aspect-video w-[clamp(10rem,44vw,22rem)] sm:w-[30vw] lg:w-[16.4vw]`;
+
+/** The small "O" mark in a tile's corner. */
+export function Mark({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden className={`grid size-[1.1rem] place-items-center rounded-[4px] bg-gold shadow ${className}`}>
+      <span className="size-[0.55rem] rounded-full border-[2.5px] border-ink" />
+    </span>
+  );
+}
 
 // ---------------------------------------------------------------- Video tile
 export function ClipTile({ post, onOpen }: { post: XPost; onOpen: () => void }) {
@@ -27,50 +40,51 @@ export function ClipTile({ post, onOpen }: { post: XPost; onOpen: () => void }) 
   const data = s.status === "ok" ? s.data : null;
   const caption = post.title ?? (data?.text ? headline(data.text, 80) : "");
   const thumb = !imgFailed ? data?.thumb : null;
+  const tall = !!data?.width && !!data?.height && data.height > data.width;
 
   return (
-    <button onClick={onOpen} className={tile} aria-label={`Clip posted on ${formatPostDate(post.date)}${caption ? `: ${caption}` : ""}. Play here`}>
+    <button onClick={onOpen} className={wideTile} aria-label={`Clip posted on ${formatPostDate(post.date)}${caption ? `: ${caption}` : ""}. Play here`}>
       {thumb ? (
-        <img src={thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgFailed(true)} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+        <>
+          {tall && <img src={thumb} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-xl" />}
+          <img
+            src={thumb}
+            alt=""
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setImgFailed(true)}
+            className={`absolute inset-0 h-full w-full transition duration-700 group-hover:scale-105 ${tall ? "object-contain" : "object-cover"}`}
+          />
+        </>
       ) : (
-        <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_30%_0%,rgba(217,161,78,.28),transparent_60%),linear-gradient(160deg,#1d1a14,#0b0b0b)]">
-          <XLogo className="absolute -right-6 -top-6 size-32 text-white/[0.04]" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_25%_0%,rgba(217,161,78,.28),transparent_60%),linear-gradient(160deg,#1d1a14,#0b0b0b)]">
+          <XLogo className="absolute -right-4 -top-4 size-24 text-white/[0.05]" />
           {s.status === "loading" && <div className="absolute inset-0 animate-pulse bg-white/[0.03]" />}
         </div>
       )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+      <Mark className="absolute left-2 top-2" />
+      {data?.durationMs ? <span className="absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-[0.65rem] font-medium tabular-nums text-white/90">{formatDuration(data.durationMs)}</span> : null}
 
-      <span className="absolute left-2.5 top-2.5 rounded-md bg-black/60 px-2 py-1 text-[0.68rem] font-medium text-white/90 backdrop-blur">{formatPostDate(post.date, false)}</span>
-      {data?.durationMs ? (
-        <span className="absolute right-2.5 top-2.5 rounded-md bg-black/60 px-1.5 py-1 text-[0.68rem] font-medium tabular-nums text-white/90 backdrop-blur">{formatDuration(data.durationMs)}</span>
-      ) : (
-        <XLogo className="absolute right-2.5 top-3 size-3.5 text-white/80" />
-      )}
-
-      <span className="absolute left-1/2 top-[42%] grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold/90 text-ink shadow-[0_8px_24px_-6px_rgba(217,161,78,.8)] transition duration-300 group-hover:scale-110">
-        <Play className="ml-0.5 size-5 fill-current" />
+      <span className="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/90 bg-black/40 text-white opacity-0 backdrop-blur-sm transition duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+        <Play className="ml-0.5 size-4 fill-current" />
       </span>
 
-      <div className="absolute inset-x-3 bottom-3">
-        {caption ? (
-          <p className="line-clamp-2 text-[0.8rem] font-medium leading-snug text-white drop-shadow">{caption}</p>
-        ) : (
-          <p className="text-[0.8rem] font-medium uppercase tracking-[0.16em] text-white">Play clip</p>
-        )}
-        {data && (data.views != null || data.likes != null) && (
-          <p className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-white/60">
-            {data.views != null && (
-              <span className="inline-flex items-center gap-1">
-                <Eye className="size-3" /> {compact(data.views)}
-              </span>
-            )}
-            {data.likes != null && (
-              <span className="inline-flex items-center gap-1">
-                <Heart className="size-3" /> {compact(data.likes)}
-              </span>
-            )}
-          </p>
-        )}
+      <div className="absolute bottom-2 left-2.5 right-14">
+        <p className="truncate text-[0.8rem] font-semibold leading-tight text-white drop-shadow">{caption || "Play clip"}</p>
+        <p className="mt-0.5 flex items-center gap-2 text-[0.66rem] text-white/60">
+          {formatPostDate(post.date, false)}
+          {data?.views != null && (
+            <span className="inline-flex items-center gap-1">
+              <Eye className="size-3" /> {compact(data.views)}
+            </span>
+          )}
+          {data?.likes != null && (
+            <span className="inline-flex items-center gap-1">
+              <Heart className="size-3" /> {compact(data.likes)}
+            </span>
+          )}
+        </p>
       </div>
     </button>
   );

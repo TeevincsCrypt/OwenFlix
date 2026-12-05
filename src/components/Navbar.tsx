@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   Bookmark,
+  ChevronDown,
   Clapperboard,
   Crown,
   Dices,
@@ -21,26 +22,17 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import { Logo, Monogram, OwenPortrait } from "./ui";
+import { OwenPortrait } from "./ui";
 import { useSound } from "../lib/sound";
 import { goTo, useApp } from "../lib/app";
-import { Link, usePath } from "../lib/router";
+import { Link, PAGES, usePath } from "../lib/router";
 import { store } from "../lib/storage";
 import { OWEN } from "../config";
 
 type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
 type Item = { to: string; label: string; icon: Icon };
 
-/** Tabs across the top bar. */
-export const NAV = [
-  { to: "/", label: "Home" },
-  { to: "/clips", label: "Clips" },
-  { to: "/giveaways", label: "Giveaways" },
-  { to: "/timeline", label: "Timeline" },
-  { to: "/specials", label: "Specials" },
-];
-
-/** Icons down the side rail (desktop). */
+/** Every page, with its icon. The top bar lists them all on large screens. */
 const RAIL: Item[] = [
   { to: "/", label: "Home", icon: Home },
   { to: "/clips", label: "Clips", icon: Clapperboard },
@@ -51,6 +43,9 @@ const RAIL: Item[] = [
   { to: "/hall-of-fame", label: "Hall of Fame", icon: Trophy },
   { to: "/vip", label: "VIP Lounge", icon: Crown },
 ];
+
+/** Links across the top bar, in menu order. */
+export const NAV = PAGES.map((p) => ({ to: p.path, label: p.label }));
 
 /** Bottom tab bar (phones). The rest live under More. */
 const TABS: Item[] = [
@@ -76,6 +71,34 @@ function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
   return ref;
 }
 
+/** Tablets: the pages in a "Browse" menu. */
+function Browse({ path }: { path: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useOutside<HTMLDivElement>(open, () => setOpen(false));
+  const { play } = useSound();
+  useEffect(() => setOpen(false), [path]);
+  return (
+    <div className="relative hidden md:block lg:hidden" ref={ref}>
+      <button onClick={() => (play("click"), setOpen((v) => !v))} aria-expanded={open} className="flex items-center gap-1 text-sm font-medium text-white">
+        Browse <ChevronDown className={`size-4 transition ${open ? "rotate-180" : ""}`} />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.ul initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="absolute left-1/2 top-9 w-56 -translate-x-1/2 rounded-md border-t-2 border-white/80 bg-black/95 py-2 shadow-2xl">
+            {RAIL.map(({ to, label }) => (
+              <li key={to}>
+                <Link to={to} onClick={() => play("click")} aria-current={path === to ? "page" : undefined} className={`block px-4 py-2.5 text-center text-sm transition hover:bg-white/5 ${path === to ? "font-semibold text-white" : "text-white/70"}`}>
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </motion.ul>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [more, setMore] = useState(false);
@@ -92,65 +115,29 @@ export default function Navbar() {
 
   useEffect(() => setMore(false), [path]);
 
-  const tip = "pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-ink-3 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:opacity-100 group-focus-visible:opacity-100";
   const inMore = !TABS.some((t) => t.to === path);
 
   return (
     <>
-      {/* Side rail */}
-      <aside className="fixed inset-y-0 left-0 z-[91] hidden w-[76px] flex-col items-center border-r border-white/[0.06] bg-ink py-5 md:flex" aria-label="Pages">
-        <Link to="/" onClick={() => play("click")} aria-label="OwenFlix home" className="rounded-xl transition hover:scale-105">
-          <Monogram className="size-10" />
-        </Link>
-        <nav className="no-scrollbar mt-10 flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-visible py-1">
-          {RAIL.map(({ to, label, icon: I }) => {
-            const on = path === to;
-            return (
-              <Link key={to} to={to} onClick={() => play("click")} aria-label={label} aria-current={on ? "page" : undefined} className={`group relative grid size-11 shrink-0 place-items-center rounded-xl transition ${on ? "bg-gold/10 text-gold" : "text-white/45 hover:bg-white/5 hover:text-white"}`}>
-                <I className="size-[21px]" strokeWidth={1.7} />
-                {on && <motion.span layoutId="rail-dot" className="absolute -left-[17px] h-6 w-[3px] rounded-r-full bg-gold shadow-[0_0_12px_rgba(217,161,78,.9)]" />}
-                <span className={tip}>{label}</span>
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="mt-3 flex flex-col items-center gap-1.5">
-          {[
-            { label: "The grand finale", icon: PartyPopper, fn: openFinale },
-            { label: "Replay the intro", icon: RotateCcw, fn: replayIntro },
-          ].map(({ label, icon: I, fn }) => (
-            <button key={label} onClick={() => (play("click"), fn())} aria-label={label} className="group relative grid size-11 place-items-center rounded-xl text-white/45 transition hover:bg-white/5 hover:text-white">
-              <I className="size-[21px]" strokeWidth={1.7} />
-              <span className={tip}>{label}</span>
-            </button>
-          ))}
-        </div>
-      </aside>
-
-      {/* Top bar */}
-      <header className={`fixed left-0 right-0 top-0 z-[90] transition-colors duration-300 md:left-[76px] ${scrolled || path !== "/" ? "border-b border-white/[0.06] bg-ink/85 backdrop-blur-xl" : "bg-gradient-to-b from-black/70 to-transparent"}`}>
-        <div className="flex h-16 items-center gap-6 px-[clamp(1.1rem,4vw,3.5rem)] sm:h-[76px]">
-          <Link to="/" onClick={() => play("click")} aria-label="OwenFlix home" className="flex shrink-0 items-center gap-2.5">
-            <Monogram className="size-8 md:hidden" />
-            <Logo />
+      {/* Top bar: logo and pages on the left, actions on the right. Clear over the hero, solid once you scroll. */}
+      <header className={`fixed inset-x-0 top-0 z-[90] transition-[background-color,box-shadow] duration-500 ${scrolled ? "bg-ink/95 shadow-[0_1px_0_rgba(255,255,255,.05)] backdrop-blur-md" : "bg-gradient-to-b from-black/85 via-black/40 to-transparent"}`}>
+        <div className="flex h-16 items-center gap-5 px-[clamp(1.1rem,4vw,3.5rem)] lg:h-[68px] lg:gap-9">
+          <Link to="/" onClick={() => play("click")} aria-label="OwenFlix home" className="shrink-0 text-[1.55rem] font-extrabold tracking-tight text-gold drop-shadow transition hover:brightness-110 lg:text-[1.7rem]">
+            OwenFlix
           </Link>
 
-          <nav className="mx-auto hidden items-center gap-9 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-4 lg:flex xl:gap-5" aria-label="Main">
             {NAV.map((n) => {
               const on = path === n.to;
               return (
-                <Link key={n.to} to={n.to} onClick={() => play("click")} aria-current={on ? "page" : undefined} className={`relative py-2 text-[0.95rem] transition ${on ? "font-medium text-white" : "text-white/60 hover:text-white"}`}>
+                <Link key={n.to} to={n.to} onClick={() => play("click")} aria-current={on ? "page" : undefined} className={`whitespace-nowrap text-[0.84rem] transition xl:text-sm ${on ? "font-semibold text-white" : "text-white/80 hover:text-white/55"}`}>
                   {n.label}
-                  {on && (
-                    <motion.span layoutId="tab-glow" className="absolute -bottom-2 left-1/2 h-[6px] w-8 -translate-x-1/2">
-                      <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-gold" />
-                      <span className="absolute -inset-x-2 -bottom-1 h-4 rounded-full bg-gold/40 blur-md" />
-                    </motion.span>
-                  )}
                 </Link>
               );
             })}
           </nav>
+
+          <Browse path={path} />
 
           <TopActions />
         </div>

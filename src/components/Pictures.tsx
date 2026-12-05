@@ -79,7 +79,7 @@ export function PictureTile({ pic, onOpen }: { pic: Pic; onOpen: () => void }) {
       onClick={onOpen}
       aria-label={`View picture: ${pic.title}`}
       style={{ aspectRatio: String(pic.ratio) }}
-      className={`group relative block h-[clamp(12rem,42vw,16rem)] shrink-0 snap-start overflow-hidden rounded-xl bg-ink-3 transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_18px_40px_-14px_rgba(217,161,78,.55)] ${pic.profile ? "ring-[1.5px] ring-gold" : "ring-1 ring-white/[0.06] hover:ring-[1.5px] hover:ring-gold"}`}
+      className={`group relative block h-[clamp(8.5rem,30vw,12rem)] shrink-0 snap-start overflow-hidden rounded-md bg-ink-3 transition duration-300 ease-out hover:z-10 hover:scale-[1.05] hover:shadow-[0_20px_40px_-12px_rgba(0,0,0,.95)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${pic.profile ? "ring-2 ring-gold" : ""}`}
     >
       {state === "loading" && <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-ink-3 to-black" />}
       <img
