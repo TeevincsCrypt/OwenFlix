@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Cake, Crown, Gem, PartyPopper, Star, Trophy, type LucideIcon } from "lucide-react";
+import { Coins, Crown, Gem, PartyPopper, Star, Trophy, type LucideIcon } from "lucide-react";
 import { Disclaimer, Particles, SectionHeading } from "./ui";
 import { useSound } from "../lib/sound";
 import { confettiCannons, fireworks, goldBurst } from "../lib/celebrate";
@@ -14,12 +14,12 @@ interface Sym {
 }
 
 const SYMBOLS: Sym[] = [
-  { id: "crown", label: "Crown", Icon: Crown, color: "#F5D76E", message: "Three crowns: a royal year ahead." },
-  { id: "diamond", label: "Diamond", Icon: Gem, color: "#9fe8ff", message: "Three diamonds: brilliant times, all year long." },
+  { id: "crown", label: "Crown", Icon: Crown, color: "#F5D76E", message: "Three crowns: royalty, as always." },
+  { id: "diamond", label: "Diamond", Icon: Gem, color: "#9fe8ff", message: "Three diamonds: brilliant times ahead." },
   { id: "star", label: "Star", Icon: Star, color: "#FFF3C4", message: "Three stars: main character energy, permanently unlocked." },
-  { id: "trophy", label: "Golden Trophy", Icon: Trophy, color: "#D4AF37", message: "Three trophies: champion of the day, and the year." },
-  { id: "cake", label: "Birthday Cake", Icon: Cake, color: "#ff9ec0", message: "Three cakes: an extra slice has been unlocked." },
-  { id: "fireworks", label: "Fireworks", Icon: PartyPopper, color: "#5cffb0", message: "Three fireworks: celebrate like it's the best night ever." },
+  { id: "trophy", label: "Golden Trophy", Icon: Trophy, color: "#D4AF37", message: "Three trophies: champion of the stream." },
+  { id: "coins", label: "Golden Coins", Icon: Coins, color: "#ffcf5c", message: "Three coin stacks: good fortune, stacked high." },
+  { id: "fireworks", label: "Fireworks", Icon: PartyPopper, color: "#5cffb0", message: "Three fireworks: the whole chat lights up." },
 ];
 
 const rand = (n: number) => Math.floor(Math.random() * n);
@@ -130,7 +130,7 @@ export default function SlotMachine() {
     setResult(lastTarget.current);
     setFlash((f) => f + 1);
     setStats((s) => {
-      if (s.wins === 0) window.setTimeout(() => play("birthday"), 1500);
+      if (s.wins === 0) window.setTimeout(() => play("anthem"), 1500);
       return { spins: s.spins + 1, wins: s.wins + 1 };
     });
     play("jackpot");
@@ -146,7 +146,7 @@ export default function SlotMachine() {
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(215,25,32,.14),transparent_70%),radial-gradient(40%_40%_at_50%_50%,rgba(212,175,55,.12),transparent)]" />
       <Particles density={40} />
       <div className="container-x relative">
-        <SectionHeading id="slot-title" align="center" kicker="The Birthday Machine" title={<>One machine. <span className="text-gold">Every spin wins.</span></>} sub="A non-gambling birthday interaction. No deposits, no wagers, no real-money prizes. Just good wishes." />
+        <SectionHeading id="slot-title" align="center" kicker="The Golden Machine" title={<>One machine. <span className="text-gold">Every spin wins.</span></>} sub="A non-gambling tribute. No deposits, no wagers, no real-money prizes. Just good wishes." />
 
         <div className="mx-auto max-w-3xl">
           <div className="relative flex items-stretch gap-3 sm:gap-5">
@@ -160,7 +160,7 @@ export default function SlotMachine() {
                   ))}
                 </div>
                 <p className="font-display text-[0.6rem] tracking-[0.5em] text-white/60">OWENSLOTS PRESENTS</p>
-                <p className="font-display text-xl font-black tracking-[0.18em] text-gold sm:text-3xl">THE BIRTHDAY MACHINE</p>
+                <p className="font-display text-xl font-black tracking-[0.18em] text-gold sm:text-3xl">THE GOLDEN MACHINE</p>
               </div>
 
               {/* Reels */}
@@ -188,7 +188,7 @@ export default function SlotMachine() {
                   {sym ? (
                     <motion.div key={`r${spinId}`} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>
                       <p className="font-display text-4xl font-black tracking-[0.12em] text-gold drop-shadow-[0_0_25px_rgba(245,215,110,.6)] sm:text-6xl">JACKPOT!</p>
-                      <p className="mt-1 font-display text-lg font-bold tracking-[0.14em] text-white sm:text-2xl">HAPPY BIRTHDAY, OWEN!</p>
+                      <p className="mt-1 font-display text-lg font-bold tracking-[0.14em] text-white sm:text-2xl">THIS ONE&rsquo;S FOR YOU, OWEN!</p>
                       <p className="mt-2 font-serif text-base italic text-white/70">{sym.message}</p>
                     </motion.div>
                   ) : (
@@ -199,8 +199,8 @@ export default function SlotMachine() {
                 </AnimatePresence>
               </div>
 
-              <button onClick={spin} disabled={spinning} className="btn-gold w-full py-4 text-[0.7rem] sm:text-sm" aria-label="Spin for Owen's birthday surprise">
-                {spinning ? "Spinning…" : stats.spins ? "Spin again" : "Spin for Owen’s birthday surprise"}
+              <button onClick={spin} disabled={spinning} className="btn-gold w-full py-4 text-[0.7rem] sm:text-sm" aria-label="Spin for Owen's surprise">
+                {spinning ? "Spinning…" : stats.spins ? "Spin again" : "Spin for Owen’s surprise"}
               </button>
 
               <div className="mt-4 flex items-center justify-center gap-5 font-display text-[0.6rem] tracking-[0.25em] text-white/45 sm:text-xs">
@@ -226,13 +226,13 @@ export default function SlotMachine() {
           </div>
 
           <div className="mt-6 flex flex-wrap justify-center gap-2">
-            {["No deposits", "No wagers", "No real-money rewards", "100% birthday wishes"].map((t) => (
+            {["No deposits", "No wagers", "No real-money rewards", "100% good vibes"].map((t) => (
               <span key={t} className="rounded-full border border-white/15 px-3 py-1 text-[0.7rem] tracking-wide text-white/55">
                 {t}
               </span>
             ))}
           </div>
-          <Disclaimer className="mt-3 text-center">Entertainment only. Every outcome is a birthday message.</Disclaimer>
+          <Disclaimer className="mt-3 text-center">Entertainment only. Every outcome is a message for Owen.</Disclaimer>
         </div>
       </div>
     </section>

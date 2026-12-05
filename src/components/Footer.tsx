@@ -51,9 +51,9 @@ export default function Footer() {
           </div>
           <div className="space-y-3 text-xs leading-relaxed text-white/40">
             <p>
-              <span className="text-white/60">Not a gambling site.</span> No deposits, wagers or real-money prizes. Everything here is a birthday celebration.
+              <span className="text-white/60">Not a gambling site.</span> No deposits, wagers or real-money prizes. Everything here is a fan tribute.
             </p>
-            <p>A fan-made birthday tribute. Not affiliated with Kick, X, or any casino or game provider. Game names that appear in clip titles belong to their owners.</p>
+            <p>A fan-made tribute. Not affiliated with Kick, X, or any casino or game provider. Game names that appear in clip titles belong to their owners.</p>
             <p>
               If gambling stops being fun, free confidential help is available at{" "}
               <a href="https://www.begambleaware.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-gold-bright">
@@ -63,7 +63,7 @@ export default function Footer() {
             </p>
           </div>
         </div>
-        <div className="border-t border-white/5 py-6 text-center font-display text-[0.6rem] tracking-[0.4em] text-white/30">MADE WITH LOVE FOR OWEN&rsquo;S BIRTHDAY</div>
+        <div className="border-t border-white/5 py-6 text-center font-display text-[0.6rem] tracking-[0.4em] text-white/30">MADE WITH LOVE FOR OWEN</div>
       </footer>
     </>
   );

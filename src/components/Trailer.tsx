@@ -28,7 +28,7 @@ const SCENES: Scene[] = [
   { kicker: "From the archive", title: "THE PORTALS.", art: "portal", palette: PALETTES.violet, sound: "shimmer" },
   { title: "AND A CHAT THAT NEVER FORGETS.", art: "community", palette: PALETTES.emerald, sound: "whoosh" },
   { title: "ONE STREAMER. COUNTLESS SESSIONS.", art: "sunrise", palette: PALETTES.dusk, sound: "boom" },
-  { kicker: "Now streaming · Exclusively for Owen", title: "THE OWEN SLOTS EXPERIENCE", sub: "Happy Birthday, Owen.", art: "vault", palette: PALETTES.gold, sound: "jackpot" },
+  { kicker: "Now streaming · Exclusively for Owen", title: "THE OWEN SLOTS EXPERIENCE", sub: "This one’s for you, Owen.", art: "vault", palette: PALETTES.gold, sound: "jackpot" },
 ];
 const SCENE_MS = 4400;
 

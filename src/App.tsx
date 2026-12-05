@@ -5,7 +5,7 @@ import { store } from "./lib/storage";
 import Intro from "./components/Intro";
 import Home from "./pages/Home";
 import Trailer from "./components/Trailer";
-import BirthdayFinale from "./components/BirthdayFinale";
+import Finale from "./components/Finale";
 import { ClipModal } from "./components/VideoArchive";
 import { MovieModal } from "./components/MovieCarousel";
 
@@ -59,7 +59,7 @@ export default function App() {
         <Trailer open={trailer} onClose={() => setTrailer(false)} />
         <MovieModal id={movieId} onClose={() => setMovieId(null)} />
         <ClipModal id={clipId} onClose={() => setClipId(null)} />
-        <AnimatePresence>{finale && <BirthdayFinale onClose={() => setFinale(false)} onReplay={replayIntro} />}</AnimatePresence>
+        <AnimatePresence>{finale && <Finale onClose={() => setFinale(false)} onReplay={replayIntro} />}</AnimatePresence>
       </AppContext.Provider>
     </MotionConfig>
   );

@@ -5,7 +5,7 @@ import { PosterArt } from "./PosterArt";
 import { Disclaimer, SectionHeading } from "./ui";
 import { CHAT_SEED, type ChatSeed } from "../data/messages";
 import { MOVIES } from "../data/movies";
-import { messageStore, type BirthdayMessage } from "../lib/messageStore";
+import { messageStore, type WallMessage } from "../lib/messageStore";
 import { useSound } from "../lib/sound";
 import { goldBurst } from "../lib/celebrate";
 
@@ -32,7 +32,7 @@ function ChatLine({ l }: { l: Line }) {
 
 export default function ChatReplay() {
   const [lines, setLines] = useState<Line[]>([]);
-  const [wall, setWall] = useState<BirthdayMessage[]>([]);
+  const [wall, setWall] = useState<WallMessage[]>([]);
   const [name, setName] = useState("");
   const [text, setText] = useState("");
   const [trap, setTrap] = useState("");
@@ -100,7 +100,7 @@ export default function ChatReplay() {
   return (
     <section ref={sectionRef} id="chat" className="section" aria-labelledby="chat-title">
       <div className="container-x">
-        <SectionHeading id="chat-title" kicker="The community chat replay" title={<>&ldquo;The chat <span className="text-gold">never forgets.</span>&rdquo;</>} sub="A simulated replay of the energy that comes with every stream. Then add your own birthday message." />
+        <SectionHeading id="chat-title" kicker="The community chat replay" title={<>&ldquo;The chat <span className="text-gold">never forgets.</span>&rdquo;</>} sub="A simulated replay of the energy that comes with every stream. Then add your own message for Owen." />
 
         <div className="grid overflow-hidden rounded-3xl border border-white/10 bg-ink-2 lg:grid-cols-[1.6fr_1fr]">
           {/* "Stream" */}
@@ -113,7 +113,7 @@ export default function ChatReplay() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40" />
             <div className="absolute left-4 top-4 flex items-center gap-2">
               <span className="rounded bg-casino px-2 py-0.5 font-display text-[0.62rem] font-bold tracking-[0.2em] text-black">REPLAY</span>
-              <span className="rounded bg-black/60 px-2 py-0.5 text-xs text-white/80 backdrop-blur">Birthday Special</span>
+              <span className="rounded bg-black/60 px-2 py-0.5 text-xs text-white/80 backdrop-blur">Tribute Special</span>
             </div>
             <div className="absolute bottom-4 left-4 right-4">
               <p className="font-display text-xs tracking-[0.3em] text-gold-bright">NOW SHOWING</p>
@@ -141,9 +141,9 @@ export default function ChatReplay() {
                 </label>
                 <input id="chat-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={24} placeholder="Name (optional)" autoComplete="nickname" className="w-[38%] min-w-0 rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-sm outline-none placeholder:text-white/35 focus:border-gold" />
                 <label className="sr-only" htmlFor="chat-text">
-                  Birthday message
+                  Your message
                 </label>
-                <input id="chat-text" value={text} onChange={(e) => (setText(e.target.value), setStatus(null))} maxLength={160} required placeholder="Send a birthday message…" className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-sm outline-none placeholder:text-white/35 focus:border-gold" />
+                <input id="chat-text" value={text} onChange={(e) => (setText(e.target.value), setStatus(null))} maxLength={160} required placeholder="Send a message to Owen…" className="min-w-0 flex-1 rounded-lg border border-white/10 bg-black/50 px-3 py-2.5 text-sm outline-none placeholder:text-white/35 focus:border-gold" />
               </div>
               {/* Honeypot: hidden from people, tempting for bots */}
               <input tabIndex={-1} aria-hidden autoComplete="off" value={trap} onChange={(e) => setTrap(e.target.value)} name="website" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
@@ -159,10 +159,10 @@ export default function ChatReplay() {
           </div>
         </div>
 
-        {/* Birthday wall */}
+        {/* Message wall */}
         <div className="mt-12">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-2">
-            <h3 className="font-display text-xl font-bold tracking-wide">The Birthday Wall</h3>
+            <h3 className="font-display text-xl font-bold tracking-wide">The Message Wall</h3>
             <p className="flex items-center gap-1.5 text-xs text-white/45">
               <ShieldCheck className="size-4 text-casino" /> Filtered for links, spam and bad language before posting
             </p>

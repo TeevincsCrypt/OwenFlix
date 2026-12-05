@@ -1,5 +1,5 @@
 /**
- * THE BIRTHDAY PHOTO WALL
+ * THE PHOTO WALL
  * Add photos you have permission to use: put the files in public/images/photos/
  * and list them here. The photo wall section appears once this list has entries.
  *

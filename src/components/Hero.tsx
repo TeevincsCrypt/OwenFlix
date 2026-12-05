@@ -1,12 +1,12 @@
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Crown, Gem, Play, Star, Trophy, Cake, Sparkles, Library } from "lucide-react";
+import { Crown, Gem, Play, Star, Trophy, Coins, Sparkles, Library } from "lucide-react";
 import { useRef } from "react";
 import { Marble, OwenPortrait, Particles } from "./ui";
 import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
 import { MESSAGES } from "../config";
 
-const REEL_ICONS = [Crown, Gem, Star, Trophy, Cake, Sparkles];
+const REEL_ICONS = [Crown, Gem, Star, Trophy, Coins, Sparkles];
 
 /** Slowly scrolling ghost slot reels behind the hero. */
 function GhostReels() {
@@ -62,7 +62,7 @@ export default function Hero() {
             </div>
           </div>
           <div className="absolute -left-8 top-4 rotate-[-8deg] whitespace-nowrap rounded-md bg-ruby px-2 py-1 font-display text-[0.5rem] font-bold tracking-[0.2em] text-white shadow-lg sm:-left-6 sm:top-8 sm:px-2.5 sm:text-[0.6rem]">
-            NO. 1 IN BIRTHDAYS TODAY
+            NO. 1 IN LEGENDS TODAY
           </div>
         </motion.div>
 
@@ -77,9 +77,9 @@ export default function Hero() {
             <span className="block text-gold">EXPERIENCE</span>
           </motion.h1>
           <motion.div variants={item} className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-sm md:justify-start">
-            <span className="font-semibold text-casino">100% Birthday Match</span>
+            <span className="font-semibold text-casino">100% Legend Match</span>
             <span className="text-white/30">•</span>
-            <span className="rounded border border-white/30 px-1.5 text-xs text-white/80">B-DAY</span>
+            <span className="rounded border border-white/30 px-1.5 text-xs text-white/80">VIP</span>
             <span className="text-white/30">•</span>
             <span className="text-white/70">10 Originals</span>
             <span className="text-white/30">•</span>

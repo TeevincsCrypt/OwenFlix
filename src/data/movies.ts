@@ -1,7 +1,7 @@
 import { PALETTES, type ArtKey, type Palette } from "./art";
 
 /**
- * The OwenSlots Originals: personalised birthday "productions".
+ * The OwenSlots Originals: personalised tribute "productions".
  * These are not real films. Where one is inspired by an archived clip,
  * `clipId` points to it in clips.ts so the card can link to the original.
  */
@@ -115,7 +115,7 @@ export const MOVIES: Movie[] = [
     id: "the-next-session",
     title: "The Next Session",
     genres: ["Coming-of-age", "Inspiration"],
-    description: "Another year. Another chapter. The story continues.",
+    description: "Another stream. Another chapter. The story continues.",
     logline: "Sunrise over the city, and the next stream is already calling.",
     art: "sunrise",
     palette: PALETTES.dusk,
@@ -123,7 +123,7 @@ export const MOVIES: Movie[] = [
   },
 ];
 
-/** "Coming soon": birthday wishes dressed as fictional upcoming productions. */
+/** "Coming soon": good wishes dressed as fictional upcoming productions. */
 export const COMING_SOON: { id: string; title: string; wish: string; art: ArtKey; palette: Palette; when: string }[] = [
   { id: "next-level", title: "The Next Level", wish: "A year of levelling up, on stream and off.", art: "stairs", palette: PALETTES.gold, when: "This year" },
   { id: "bigger-adventures", title: "Bigger Adventures", wish: "New places, new people, new stories worth telling.", art: "mountains", palette: PALETTES.royal, when: "Soon" },

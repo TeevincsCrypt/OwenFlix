@@ -61,7 +61,7 @@ export default function ComingSoon() {
   return (
     <section id="coming-soon" className="section relative" aria-labelledby="soon-title">
       <div className="container-x">
-        <SectionHeading id="soon-title" kicker="Coming soon" title={<>The <span className="text-gold">Next Chapter</span></>} sub="Fictional upcoming productions. Really, they're birthday wishes." />
+        <SectionHeading id="soon-title" kicker="Coming soon" title={<>The <span className="text-gold">Next Chapter</span></>} sub="Fictional upcoming productions. Really, they're good wishes." />
         <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
           {COMING_SOON.map((c, i) => {
             const on = reminders.includes(c.id);
@@ -87,7 +87,7 @@ export default function ComingSoon() {
             );
           })}
         </div>
-        <Disclaimer className="mt-8">Birthday wishes presented as fictional productions. They are not predictions or promises.</Disclaimer>
+        <Disclaimer className="mt-8">Good wishes presented as fictional productions. They are not predictions or promises.</Disclaimer>
       </div>
       <GoldenTicket />
     </section>

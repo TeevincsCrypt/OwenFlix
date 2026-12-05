@@ -3,14 +3,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Music, Volume2, VolumeX } from "lucide-react";
 import { Monogram, Particles } from "./ui";
 import { useSound } from "../lib/sound";
-import { pad, useBirthday } from "../lib/birthday";
 import { MESSAGES, OWEN } from "../config";
 
 const STAGES = [0, 900, 1900, 4100, 6300, 8000, 9200]; // ms: light, particles, logo, line, name, tagline, button
 
 export default function Intro({ onEnter }: { onEnter: () => void }) {
   const { play, unlock, soundOn, setSoundOn, musicOn, setMusicOn } = useSound();
-  const bday = useBirthday();
   const [loading, setLoading] = useState(0);
   const [stage, setStage] = useState(-1);
   const [audioArmed, setAudioArmed] = useState(false);
@@ -164,16 +162,6 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
           <AnimatePresence>
             {stage >= 6 && (
               <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }} className="flex flex-col items-center gap-5">
-                {!bday.isBirthdayMode && (
-                  <div className="flex items-center gap-3 font-display text-white/80" aria-label="Countdown to the birthday reveal">
-                    {(["days", "hours", "minutes", "seconds"] as const).map((k) => (
-                      <div key={k} className="glass min-w-[4rem] rounded-xl px-3 py-2">
-                        <div className="text-2xl font-bold text-gold-bright tabular-nums">{pad(bday.parts[k])}</div>
-                        <div className="text-[0.55rem] tracking-[0.3em] text-white/50">{k.toUpperCase()}</div>
-                      </div>
-                    ))}
-                  </div>
-                )}
                 <button onClick={enter} className="btn-gold animate-pulse-gold px-8 py-4 text-sm sm:px-12 sm:text-base" data-autofocus>
                   Enter the experience
                 </button>
@@ -181,7 +169,6 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
                   <input type="checkbox" className="accent-[#d4af37]" checked={musicOn} onChange={(e) => setMusicOn(e.target.checked)} />
                   <Music className="size-3.5" /> PLAY LOUNGE MUSIC
                 </label>
-                {!bday.isBirthdayMode && <p className="text-xs text-white/40">Birthday mode switches on automatically when the countdown ends. Explore any time.</p>}
               </motion.div>
             )}
           </AnimatePresence>

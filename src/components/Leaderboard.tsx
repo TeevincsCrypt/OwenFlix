@@ -57,14 +57,14 @@ export default function Leaderboard() {
         <h3 className="mt-3 font-display text-3xl font-bold tracking-wide sm:text-5xl">
           &ldquo;The House of <span className="text-gold">Champions</span>&rdquo;
         </h3>
-        <p className="mx-auto mt-3 max-w-xl text-white/55">Tonight's birthday rankings. The points are made up for fun and are not real-world results.</p>
+        <p className="mx-auto mt-3 max-w-xl text-white/55">Tonight's rankings. The points are made up for fun and are not real-world results.</p>
       </div>
 
       <div className="mx-auto mt-10 max-w-3xl overflow-hidden rounded-3xl bg-gradient-to-b from-[#15120a] to-ink-2 gold-frame">
         <div className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 border-b border-gold/15 px-4 py-3 font-display text-[0.6rem] tracking-[0.3em] text-white/40 sm:grid-cols-[4rem_1fr_10rem] sm:px-6">
           <span>RANK</span>
           <span>TITLE</span>
-          <span className="text-right">BIRTHDAY POINTS</span>
+          <span className="text-right">LEGEND POINTS</span>
         </div>
         <ol>
           <AnimatePresence>
@@ -110,7 +110,7 @@ export default function Leaderboard() {
         <button onClick={reveal} disabled={revealed} className="btn-gold animate-pulse-gold">
           <Medal className="size-4" /> {revealed ? "Champion revealed" : "Reveal the champion"}
         </button>
-        <Disclaimer className="mt-3">Fictional birthday entertainment scores. Not linked to any real leaderboard, competition or prize.</Disclaimer>
+        <Disclaimer className="mt-3">Fictional entertainment scores. Not linked to any real leaderboard, competition or prize.</Disclaimer>
       </div>
 
       <AnimatePresence>

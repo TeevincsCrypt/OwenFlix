@@ -7,7 +7,7 @@ import { useSound } from "../lib/sound";
 import { confettiCannons, fireworks, goldRain } from "../lib/celebrate";
 
 /** Full-screen ending: fade to black, three lines, then the big reveal. */
-export default function BirthdayFinale({ onClose, onReplay }: { onClose: () => void; onReplay: () => void }) {
+export default function Finale({ onClose, onReplay }: { onClose: () => void; onReplay: () => void }) {
   const lines = MESSAGES.finale.lines;
   const [step, setStep] = useState(-1); // -1 black, 0..2 lines, 3 reveal
   const { play } = useSound();
@@ -21,7 +21,7 @@ export default function BirthdayFinale({ onClose, onReplay }: { onClose: () => v
       window.setTimeout(() => {
         setStep(3);
         play("fanfare");
-        window.setTimeout(() => play("birthday"), 1200);
+        window.setTimeout(() => play("anthem"), 1200);
         void confettiCannons();
         goldRain(4000);
       }, 10200),

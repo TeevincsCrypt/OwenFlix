@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Cake, Clapperboard, Menu, Music, PartyPopper, RotateCcw, Ticket, Volume2, VolumeX, X } from "lucide-react";
+import { Clapperboard, Crown, Menu, Music, PartyPopper, RotateCcw, Ticket, Volume2, VolumeX, X } from "lucide-react";
 import { Logo, OwenPortrait } from "./ui";
 import { useSound } from "../lib/sound";
 import { useApp } from "../lib/app";
-import { pad, useBirthday } from "../lib/birthday";
 import { OWEN } from "../config";
 
 export const NAV = [
@@ -23,7 +22,6 @@ export default function Navbar() {
   const [profile, setProfile] = useState(false);
   const { soundOn, setSoundOn, musicOn, setMusicOn, play } = useSound();
   const { openTrailer, openFinale, replayIntro, foundTicket } = useApp();
-  const bday = useBirthday();
   const profileRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -65,13 +63,9 @@ export default function Navbar() {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const badge = bday.isBirthdayMode ? (
+  const badge = (
     <span className="flex items-center gap-1.5">
-      <Cake className="size-3.5" /> Birthday Edition
-    </span>
-  ) : (
-    <span className="flex items-center gap-1.5 tabular-nums">
-      <Cake className="size-3.5" /> {bday.parts.days}d {pad(bday.parts.hours)}:{pad(bday.parts.minutes)}:{pad(bday.parts.seconds)}
+      <Crown className="size-3.5" /> Tribute Edition
     </span>
   );
 
@@ -118,7 +112,7 @@ export default function Navbar() {
                     <OwenPortrait className="size-11 rounded-lg" />
                     <div>
                       <p className="font-display font-bold tracking-wider text-gold">{OWEN.name.toUpperCase()}</p>
-                      <p className="text-xs text-white/60">VIP · Legendary · Birthday guest</p>
+                      <p className="text-xs text-white/60">VIP · Legendary · Guest of honour</p>
                     </div>
                   </div>
                   {[

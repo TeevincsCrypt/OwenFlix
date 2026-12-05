@@ -24,7 +24,7 @@ export default function PhotoWall() {
   return (
     <section id="photos" className="section" aria-labelledby="photos-title">
       <div className="container-x">
-        <SectionHeading id="photos-title" kicker="The Birthday Photo Wall" title={<>Snapshots of a <span className="text-gold">legend</span></>} />
+        <SectionHeading id="photos-title" kicker="The Photo Wall" title={<>Snapshots of a <span className="text-gold">legend</span></>} />
         <div className="columns-2 gap-5 md:columns-3 lg:columns-4">
           {PHOTOS.map((p, i) => (
             <Photo key={p.src} {...p} i={i} />

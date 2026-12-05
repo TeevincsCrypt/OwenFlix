@@ -31,7 +31,7 @@ export default function MovieCarousel() {
   return (
     <section id="originals" className="section" aria-labelledby="originals-title">
       <div className="container-x">
-        <SectionHeading id="originals-title" kicker="Now streaming · Exclusively for Owen" title={<>OwenSlots <span className="text-gold">Originals</span></>} sub="Ten productions inspired by the stream, the archive and the community. Personalised birthday features, not real films." />
+        <SectionHeading id="originals-title" kicker="Now streaming · Exclusively for Owen" title={<>OwenSlots <span className="text-gold">Originals</span></>} sub="Ten productions inspired by the stream, the archive and the community. Personalised tribute features, not real films." />
       </div>
 
       <div className="relative">
@@ -74,7 +74,7 @@ export function MovieModal({ id, onClose }: { id: string | null; onClose: () => 
             <div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 <span className="font-semibold text-casino">100% Match</span>
-                <span className="rounded border border-white/30 px-1.5 text-xs">B-DAY</span>
+                <span className="rounded border border-white/30 px-1.5 text-xs">VIP</span>
                 <span className="text-white/60">{movie.genres.join(" · ")}</span>
               </div>
               <p className="mt-4 font-serif text-xl italic leading-relaxed text-white/90">&ldquo;{movie.description}&rdquo;</p>
@@ -118,7 +118,7 @@ export function MovieModal({ id, onClose }: { id: string | null; onClose: () => 
               )}
             </div>
           </div>
-          <Disclaimer className="border-t border-white/5 px-5 py-4 sm:px-8">A personalised birthday production inspired by the stream and its public archive. Not a real film, and it makes no claims about results.</Disclaimer>
+          <Disclaimer className="border-t border-white/5 px-5 py-4 sm:px-8">A personalised tribute production inspired by the stream and its public archive. Not a real film, and it makes no claims about results.</Disclaimer>
         </div>
       )}
     </Modal>

@@ -1,6 +1,6 @@
 /**
  * Simulated chat replay. Usernames are made up for this demo, and the messages
- * are birthday hype written for the site. They are not real chat logs.
+ * are hype written for the site. They are not real chat logs.
  */
 export interface ChatSeed {
   user: string;
@@ -15,22 +15,22 @@ export const CHAT_SEED: ChatSeed[] = [
   { user: "BonusBuyBarry", text: "NO WAY!", color: "#ff8a65", badge: "sub" },
   { user: "spin_city", text: "THAT WAS CRAZY!", color: "#b388ff" },
   { user: "LuckyLuca", text: "WE ARE SO BACK!", color: "#00c853", badge: "vip" },
-  { user: "ChatMVP", text: "HAPPY BIRTHDAY OWEN! 🎂", color: "#f5d76e", badge: "mod" },
+  { user: "ChatMVP", text: "OWEN THE LEGEND! 👑", color: "#f5d76e", badge: "mod" },
   { user: "reelqueen", text: "THE LEGEND HIMSELF!", color: "#ff5c8a" },
   { user: "midnight_spinner", text: "clip it clip it CLIP IT", color: "#80cbc4", badge: "sub" },
-  { user: "VaultKeeper", text: "happy birthday king 👑", color: "#ffd54f" },
+  { user: "VaultKeeper", text: "the king is here 👑", color: "#ffd54f" },
   { user: "xNudgeNick", text: "OWENNNNNNNNNN", color: "#ff7043" },
   { user: "PortalPete", text: "this website is insane 😭", color: "#9575cd" },
-  { user: "GoldenReel", text: "birthday stream when??", color: "#f5d76e", badge: "og" },
-  { user: "slotsandsmiles", text: "HBD OWEN 🎉🎉🎉", color: "#4dd0e1" },
-  { user: "ChatMVP", text: "everyone spam the cake 🎂🎂🎂", color: "#f5d76e", badge: "mod" },
+  { user: "GoldenReel", text: "next stream when??", color: "#f5d76e", badge: "og" },
+  { user: "slotsandsmiles", text: "LETS GOOO OWEN 🎉🎉🎉", color: "#4dd0e1" },
+  { user: "ChatMVP", text: "everyone spam the crown 👑👑👑", color: "#f5d76e", badge: "mod" },
   { user: "LuckyLuca", text: "main character energy as always", color: "#00c853", badge: "vip" },
-  { user: "highway2hbd", text: "HIGHWAY TO HAPPY BIRTHDAY", color: "#ef5350" },
+  { user: "highway2gold", text: "HIGHWAY TO GOLD", color: "#ef5350" },
   { user: "nightowl_77", text: "been here since day one, love this", color: "#7cdcff" },
-  { user: "reelqueen", text: "another year of legendary content 🙌", color: "#ff5c8a" },
+  { user: "reelqueen", text: "more legendary content please 🙌", color: "#ff5c8a" },
 ];
 
-/** Positive birthday fortunes for the Fortune Machine. */
+/** Positive fortunes for the Fortune Machine. */
 export const FORTUNES: string[] = [
   "A year of good company and better stories is already on its way.",
   "The next big moment will arrive when you least expect it, and chat will be there to see it.",
@@ -46,7 +46,7 @@ export const FORTUNES: string[] = [
   "Rest, recharge, then come back louder.",
 ];
 
-/** Leaderboard of fictional birthday entertainment scores. */
+/** Leaderboard of fictional entertainment scores. */
 export const LEADERBOARD = [
   { rank: 1, title: "THE LEGEND", points: 99_999, flair: "Undisputed" },
   { rank: 2, title: "THE JACKPOT SPECIALIST", points: 88_888, flair: "Lucky streak" },
@@ -72,5 +72,5 @@ export const HUNT_STAGES = [
   { label: "Almost there", text: "Halfway through and the story is building." },
   { label: "One more spin", text: "The famous last words. Again." },
   { label: "The golden moment", text: "Everything lines up. Gold everywhere." },
-  { label: "Into the archive", text: "Clipped, saved, remembered. Happy Birthday, Owen." },
+  { label: "Into the archive", text: "Clipped, saved, remembered. This one’s for you, Owen." },
 ];

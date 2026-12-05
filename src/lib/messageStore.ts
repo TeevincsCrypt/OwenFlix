@@ -1,5 +1,5 @@
 /**
- * Birthday message storage.
+ * Message wall storage.
  *
  * This is the LOCAL DEMO version: messages are saved in this browser's localStorage,
  * so each visitor only sees their own. To share messages between everyone, swap
@@ -10,7 +10,7 @@
 import { store } from "./storage";
 import { moderate, type ModerationResult } from "./moderation";
 
-export interface BirthdayMessage {
+export interface WallMessage {
   id: string;
   name: string;
   text: string;
@@ -19,8 +19,8 @@ export interface BirthdayMessage {
 }
 
 export interface MessageStore {
-  list(): Promise<BirthdayMessage[]>;
-  add(input: { name: string; text: string; honeypot: string; openedAt: number }): Promise<ModerationResult & { message?: BirthdayMessage }>;
+  list(): Promise<WallMessage[]>;
+  add(input: { name: string; text: string; honeypot: string; openedAt: number }): Promise<ModerationResult & { message?: WallMessage }>;
   clear(): Promise<void>;
 }
 
@@ -31,7 +31,7 @@ const DAILY_LIMIT = 10;
 
 export const localStore: MessageStore = {
   async list() {
-    return store.get<BirthdayMessage[]>(KEY, []).filter((m) => m.status === "approved");
+    return store.get<WallMessage[]>(KEY, []).filter((m) => m.status === "approved");
   },
 
   async add({ name, text, honeypot, openedAt }) {
@@ -50,10 +50,10 @@ export const localStore: MessageStore = {
     const result = moderate(name, text);
     if (!result.ok) return result;
 
-    const all = store.get<BirthdayMessage[]>(KEY, []);
+    const all = store.get<WallMessage[]>(KEY, []);
     if (all.some((m) => m.text.toLowerCase() === result.text.toLowerCase())) return { ok: false, reason: "That exact message is already on the wall." };
 
-    const message: BirthdayMessage = {
+    const message: WallMessage = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       name: result.name,
       text: result.text,

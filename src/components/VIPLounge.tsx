@@ -34,7 +34,7 @@ function VIPCard({ flipped }: { flipped: boolean }) {
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-display text-lg font-black tracking-[0.28em] text-gold sm:text-2xl">OWENSLOTS</p>
-                <p className="mt-0.5 font-display text-[0.55rem] tracking-[0.45em] text-white/60 sm:text-[0.65rem]">VIP BIRTHDAY EDITION</p>
+                <p className="mt-0.5 font-display text-[0.55rem] tracking-[0.45em] text-white/60 sm:text-[0.65rem]">VIP LEGEND EDITION</p>
               </div>
               <Monogram className="size-10 sm:size-12" />
             </div>
@@ -58,7 +58,7 @@ function VIPCard({ flipped }: { flipped: boolean }) {
         <div className="absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[1.4rem] bg-[radial-gradient(circle_at_50%_0%,#3a2c0b,#0a0906_70%)] p-5 text-center gold-frame [backface-visibility:hidden] [transform:rotateY(180deg)]">
           <Crown className="size-8 text-gold-bright sm:size-10" strokeWidth={1.3} />
           <p className="mt-2 font-display text-xs tracking-[0.35em] text-gold sm:text-sm">ACCESS GRANTED</p>
-          <p className="mt-2 font-serif text-sm italic text-white/80 sm:text-base">Happy Birthday, {OWEN.name}. The lounge is yours tonight.</p>
+          <p className="mt-2 font-serif text-sm italic text-white/80 sm:text-base">Welcome, {OWEN.name}. The lounge is yours tonight.</p>
         </div>
       </motion.div>
     </div>
@@ -85,7 +85,7 @@ function FortuneMachine() {
         <AnimatePresence mode="wait">
           {i == null ? (
             <motion.p key="idle" exit={{ opacity: 0 }} className="text-white/50">
-              Draw a birthday fortune. They're all good ones.
+              Draw a fortune. They're all good ones.
             </motion.p>
           ) : (
             <motion.p key={n} initial={{ opacity: 0, rotateX: -90 }} animate={{ opacity: 1, rotateX: 0 }} exit={{ opacity: 0, rotateX: 90 }} transition={{ duration: 0.5 }} className="font-serif text-xl italic leading-snug text-white">

@@ -1,5 +1,5 @@
 /**
- * Lightweight client-side moderation for birthday messages.
+ * Lightweight client-side moderation for wall messages.
  * It catches the obvious problems; any shared/hosted version must re-check on the server.
  */
 export type ModerationResult = { ok: true; name: string; text: string } | { ok: false; reason: string };
@@ -66,11 +66,11 @@ export function moderate(rawName: string, rawText: string): ModerationResult {
   if (text.length < 2) return { ok: false, reason: "Write a little more first." };
   if (text.length > 160) return { ok: false, reason: "Keep it under 160 characters." };
   if (/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|gg|xyz|ru|tv|co|me|link|bet|casino)\b)/i.test(`${name} ${text}`))
-    return { ok: false, reason: "Links aren't allowed in birthday messages." };
+    return { ok: false, reason: "Links aren't allowed in messages." };
   if (/@\w{3,}|discord\.gg|t\.me/i.test(text)) return { ok: false, reason: "Please keep handles and invites out of messages." };
 
   if (isBlocked(`${name} ${text}`))
-    return { ok: false, reason: "Let's keep it a celebration. Please rephrase that." };
+    return { ok: false, reason: "Let's keep it positive. Please rephrase that." };
 
   const letters = text.replace(/[^\p{L}\p{N}]/gu, "");
   if (letters.length === 0 && text.length > 12) return { ok: false, reason: "Add a few words alongside the emojis." };

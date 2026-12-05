@@ -76,7 +76,7 @@ export default function GiftVault() {
     <section id="vault" className="section overflow-hidden" aria-labelledby="vault-title">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(50%_50%_at_50%_45%,#16130b,#080808_70%)]" />
       <div className="container-x relative text-center">
-        <p className="kicker">The Birthday Gift Vault</p>
+        <p className="kicker">The Gift Vault</p>
         <h2 id="vault-title" className="mt-3 font-display text-3xl font-bold tracking-wide sm:text-5xl">
           &ldquo;There&rsquo;s one more thing <span className="text-gold">waiting for you.</span>&rdquo;
         </h2>

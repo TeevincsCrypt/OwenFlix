@@ -17,7 +17,7 @@ export type SoundName =
   | "boom"
   | "vault"
   | "drumroll"
-  | "birthday"
+  | "anthem"
   | "shimmer";
 
 const NOTE = (n: number) => 440 * Math.pow(2, (n - 69) / 12); // MIDI note number to Hz
@@ -200,15 +200,14 @@ class AudioEngine {
         this.tone(55, t + 1.8, 0.9, { to: 35, gain: 0.5 });
         this.noise(t + 1.8, 1.2, { freq: 5000, q: 0.3, gain: 0.12, type: "highpass" });
         break;
-      case "birthday": {
-        // "Happy Birthday to You" (public domain), played on bells.
+      case "anthem": {
+        // A short original victory fanfare, played on bells.
         const song: [number, number][] = [
-          [67, 0.75], [67, 0.25], [69, 1], [67, 1], [72, 1], [71, 2],
-          [67, 0.75], [67, 0.25], [69, 1], [67, 1], [74, 1], [72, 2],
-          [67, 0.75], [67, 0.25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2],
-          [77, 0.75], [77, 0.25], [76, 1], [72, 1], [74, 1], [72, 3],
+          [67, 0.5], [72, 0.5], [76, 0.5], [79, 1.5], [76, 0.5], [79, 2],
+          [77, 0.5], [76, 0.5], [74, 0.5], [76, 0.5], [72, 0.5], [76, 0.5], [79, 1],
+          [81, 0.5], [79, 0.5], [76, 0.5], [79, 0.5], [84, 3],
         ];
-        const beat = 0.34;
+        const beat = 0.3;
         let s = 0;
         for (const [n, len] of song) {
           this.bell(NOTE(n), t + s, 0.1, Math.max(0.6, len * beat * 1.8));
