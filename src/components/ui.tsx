@@ -153,72 +153,34 @@ export function Particles({ density = 60, className = "", color = "245,215,110",
   return <canvas ref={ref} aria-hidden className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} />;
 }
 
-// ---------------------------------------------------------------- Black marble veins
-/** Gold-veined black marble: displaced hairlines over soft clouding. Drawn once, never tiled. */
-export function Marble({ className = "", opacity = 0.32 }: { className?: string; opacity?: number }) {
-  const u = useId().replace(/[^a-zA-Z0-9]/g, "");
+// ---------------------------------------------------------------- Ambient glow
+/** Soft warm light behind a section (replaces the old marble texture). */
+export function Marble({ className = "" }: { className?: string; opacity?: number }) {
   return (
-    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" className={`pointer-events-none absolute inset-0 h-full w-full ${className}`} aria-hidden>
-      <defs>
-        <pattern id={`marble-lines${u}`} width="230" height="2000" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-          <rect x="0" width="1.6" height="2000" fill="#fff1d0" opacity=".7" />
-          <rect x="23" width=".7" height="2000" fill="#fff1d0" opacity=".45" />
-          <rect x="118" width="1" height="2000" fill="#e9cf8a" opacity=".5" />
-          <rect x="127" width=".5" height="2000" fill="#fff1d0" opacity=".35" />
-        </pattern>
-        <filter id={`marble-warp${u}`} x="-10%" y="-10%" width="120%" height="120%">
-          <feTurbulence type="fractalNoise" baseFrequency=".0024 .0042" numOctaves="5" seed="9" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="260" xChannelSelector="R" yChannelSelector="G" result="v" />
-          <feGaussianBlur in="v" stdDeviation="2.2" result="glow" />
-          <feMerge>
-            <feMergeNode in="glow" />
-            <feMergeNode in="v" />
-          </feMerge>
-        </filter>
-        <filter id={`marble-cloud${u}`}>
-          <feTurbulence type="fractalNoise" baseFrequency=".0016" numOctaves="3" seed="3" />
-          <feColorMatrix values="0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .4 0 0 0 .9 -.35" />
-        </filter>
-      </defs>
-      <rect width="1600" height="1000" filter={`url(#marble-cloud${u})`} opacity=".35" />
-      <rect x="-200" y="-200" width="2000" height="1400" fill={`url(#marble-lines${u})`} filter={`url(#marble-warp${u})`} opacity={opacity} />
-    </svg>
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 ${className}`}
+      style={{ background: "radial-gradient(60% 50% at 20% 0%, rgba(217,161,78,.12), transparent 70%), radial-gradient(50% 45% at 85% 100%, rgba(217,161,78,.08), transparent 70%)" }}
+    />
   );
 }
 
 // ---------------------------------------------------------------- Brand
 export function Logo({ compact = false, className = "" }: { compact?: boolean; className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${className}`}>
-      <Monogram className="size-9 shrink-0" />
-      {!compact && (
-        <span className="leading-none">
-          <span className="block font-display text-[1.05rem] font-bold tracking-[0.22em] text-gold">OWENSLOTS</span>
-          <span className="mt-1 block font-display text-[0.55rem] tracking-[0.62em] text-white/70">ORIGINALS</span>
-        </span>
-      )}
+    <span className={`inline-flex items-center gap-3 ${className}`}>
+      {compact && <Monogram className="size-9 shrink-0" />}
+      {!compact && <span className="text-xl font-semibold tracking-tight text-gold">OwenFlix</span>}
     </span>
   );
 }
 
+/** The app mark: an amber rounded square with a bold "O". */
 export function Monogram({ className = "" }: { className?: string }) {
-  // Unique gradient id per instance: a shared id breaks when its first copy is inside a hidden element.
-  const id = `mono${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <svg viewBox="0 0 64 64" className={className} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff3c4" />
-          <stop offset=".45" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#8b6914" />
-        </linearGradient>
-      </defs>
-      <circle cx="32" cy="34" r="27" fill="#0b0b0b" stroke={`url(#${id})`} strokeWidth="2.5" />
-      <circle cx="32" cy="34" r="22.5" fill="none" stroke={`url(#${id})`} strokeWidth=".8" opacity=".6" />
-      <text x="32" y="45" textAnchor="middle" fontFamily="Cinzel, serif" fontWeight="700" fontSize="30" fill={`url(#${id})`}>
-        O
-      </text>
-      <path d="M22,10 L25,3 L29,8 L32,1 L35,8 L39,3 L42,10 Z" fill={`url(#${id})`} />
+      <rect width="64" height="64" rx="16" fill="#d9a14e" />
+      <circle cx="32" cy="32" r="13" fill="none" stroke="#1a1105" strokeWidth="7" />
     </svg>
   );
 }
@@ -252,10 +214,10 @@ export function Crest({ className = "" }: { className?: string }) {
       <svg viewBox="0 0 200 200" className="h-[78%] w-[78%]" aria-hidden>
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#fff3c4" />
-            <stop offset=".4" stopColor="#f5d76e" />
-            <stop offset=".7" stopColor="#d4af37" />
-            <stop offset="1" stopColor="#8b6914" />
+            <stop offset="0" stopColor="#fbe3b8" />
+            <stop offset=".4" stopColor="#f2c27a" />
+            <stop offset=".7" stopColor="#d9a14e" />
+            <stop offset="1" stopColor="#8a5a1f" />
           </linearGradient>
         </defs>
         {Array.from({ length: 24 }, (_, i) => {
@@ -265,7 +227,7 @@ export function Crest({ className = "" }: { className?: string }) {
         <circle cx="100" cy="108" r="70" fill="none" stroke={g} strokeWidth="3" />
         <circle cx="100" cy="108" r="62" fill="none" stroke={g} strokeWidth="1" opacity=".5" />
         <path d="M66,46 L74,22 L88,38 L100,14 L112,38 L126,22 L134,46 Z" fill={g} />
-        <text x="100" y="140" textAnchor="middle" fontFamily="Cinzel, serif" fontWeight="700" fontSize="92" fill={g}>
+        <text x="100" y="140" textAnchor="middle" fontFamily="Outfit Variable, sans-serif" fontWeight="700" fontSize="92" fill={g}>
           O
         </text>
       </svg>
@@ -277,18 +239,17 @@ export function Crest({ className = "" }: { className?: string }) {
 export function SectionHeading({ kicker, title, sub, align = "left", id }: { kicker: string; title: ReactNode; sub?: ReactNode; align?: "left" | "center"; id?: string }) {
   return (
     <motion.header
-      initial={{ opacity: 0, y: 24 }}
+      initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-      className={`mb-10 sm:mb-14 ${align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl"}`}
+      transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+      className={`mb-8 sm:mb-10 ${align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}
     >
       <p className="kicker">{kicker}</p>
-      <h2 id={id} className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-wide text-white sm:text-5xl">
+      <h2 id={id} className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-white sm:text-[2rem]">
         {title}
       </h2>
-      {sub && <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{sub}</p>}
-      <div className={`mt-6 h-px w-28 bg-gradient-to-r from-gold via-gold-bright to-transparent ${align === "center" ? "mx-auto" : ""}`} />
+      {sub && <p className="mt-3 text-sm leading-relaxed text-white/55 sm:text-base">{sub}</p>}
     </motion.header>
   );
 }

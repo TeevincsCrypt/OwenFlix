@@ -12,7 +12,7 @@ export default function Footer() {
     <>
       {/* Grand finale call-to-action */}
       <section id="finale" className="section relative overflow-hidden text-center" aria-labelledby="finale-title">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_60%,rgba(212,175,55,.2),transparent_70%)]" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_50%_60%,rgba(217,161,78,.2),transparent_70%)]" />
         <Particles density={60} />
         <div className="container-x relative">
           <p className="kicker">The Grand Finale</p>

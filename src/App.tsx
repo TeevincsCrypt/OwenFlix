@@ -8,6 +8,7 @@ import Trailer from "./components/Trailer";
 import Finale from "./components/Finale";
 import { ClipModal } from "./components/VideoArchive";
 import { MovieModal } from "./components/MovieCarousel";
+import Search from "./components/Search";
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
@@ -16,7 +17,17 @@ export default function App() {
   const [finale, setFinale] = useState(false);
   const [clipId, setClipId] = useState<string | null>(null);
   const [movieId, setMovieId] = useState<string | null>(null);
+  const [search, setSearch] = useState(false);
   const [foundTicket, setFoundTicketState] = useState(() => store.get("golden-ticket", false));
+  const [myList, setMyList] = useState<string[]>(() => store.get<string[]>("my-list", []));
+
+  const toggleList = useCallback((id: string) => {
+    setMyList((l) => {
+      const next = l.includes(id) ? l.filter((x) => x !== id) : [id, ...l];
+      store.set("my-list", next);
+      return next;
+    });
+  }, []);
 
   const setFoundTicket = useCallback((v: boolean) => {
     setFoundTicketState(v);
@@ -40,11 +51,14 @@ export default function App() {
         setClipId(id);
       },
       openMovie: (id: string) => setMovieId(id),
+      openSearch: () => setSearch(true),
       replayIntro,
       foundTicket,
       setFoundTicket,
+      myList,
+      toggleList,
     }),
-    [replayIntro, foundTicket, setFoundTicket],
+    [replayIntro, foundTicket, setFoundTicket, myList, toggleList],
   );
 
   return (
@@ -56,6 +70,7 @@ export default function App() {
 
         <AnimatePresence>{!introDone && <Intro key={introKey} onEnter={() => setIntroDone(true)} />}</AnimatePresence>
 
+        <Search open={search} onClose={() => setSearch(false)} />
         <Trailer open={trailer} onClose={() => setTrailer(false)} />
         <MovieModal id={movieId} onClose={() => setMovieId(null)} />
         <ClipModal id={clipId} onClose={() => setClipId(null)} />

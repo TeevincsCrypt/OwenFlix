@@ -4,7 +4,7 @@ type Confetti = typeof import("canvas-confetti");
 let lib: Promise<Confetti> | null = null;
 const load = () => (lib ??= import("canvas-confetti").then((m) => (m.default ?? m) as unknown as Confetti));
 
-const GOLD = ["#F5D76E", "#D4AF37", "#FFF3C4", "#8B6914", "#FFFFFF"];
+const GOLD = ["#f2c27a", "#d9a14e", "#fbe3b8", "#8a5a1f", "#FFFFFF"];
 const PARTY = [...GOLD, "#00C853", "#D71920"];
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 

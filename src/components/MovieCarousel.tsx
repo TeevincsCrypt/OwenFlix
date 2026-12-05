@@ -2,14 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, Film, Play } from "lucide-react";
 import MovieCard from "./MovieCard";
 import { PosterArt } from "./PosterArt";
-import { Disclaimer, Modal, SectionHeading } from "./ui";
-import { MOVIES } from "../data/movies";
+import { Disclaimer, Modal } from "./ui";
+import { MOVIES, type Movie } from "../data/movies";
 import { clipById, formatClipDate } from "../data/clips";
 import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
 import { OWEN } from "../config";
 
-export default function MovieCarousel() {
+/** A titled, horizontally scrolling row of posters. */
+export function PosterRow({ id, title, movies }: { id: string; title: string; movies: Movie[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: false });
   const { openMovie } = useApp();
@@ -20,7 +21,7 @@ export default function MovieCarousel() {
     if (!el) return;
     setEdges({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
   };
-  useEffect(update, []);
+  useEffect(update, [movies.length]);
 
   const scroll = (dir: number) => {
     play("tick");
@@ -28,28 +29,44 @@ export default function MovieCarousel() {
     el?.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: "smooth" });
   };
 
-  return (
-    <section id="originals" className="section" aria-labelledby="originals-title">
-      <div className="container-x">
-        <SectionHeading id="originals-title" kicker="Now streaming · Exclusively for Owen" title={<>OwenSlots <span className="text-gold">Originals</span></>} sub="Ten productions inspired by the stream, the archive and the community. Personalised tribute features, not real films." />
-      </div>
+  const arrow = "grid size-9 place-items-center rounded-full border border-white/15 text-white/70 transition hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-30";
 
-      <div className="relative">
-        <div ref={track} onScroll={update} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[max(1rem,calc((100vw-88rem)/2+3rem))] pb-10 pt-4 [scroll-padding-inline:max(1rem,calc((100vw-88rem)/2+3rem))] sm:gap-6" role="list" aria-label="OwenSlots Originals">
-          {MOVIES.map((m, i) => (
-            <div role="listitem" key={m.id}>
-              <MovieCard movie={m} index={i} onOpen={() => (play("click"), openMovie(m.id))} />
-            </div>
-          ))}
+  return (
+    <section id={id} className="relative py-5 sm:py-7" aria-labelledby={`${id}-title`}>
+      <div className="flex items-center justify-between px-[clamp(1.1rem,4vw,3.5rem)]">
+        <h2 id={`${id}-title`} className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+          {title}
+        </h2>
+        <div className="hidden gap-2 sm:flex">
+          <button onClick={() => scroll(-1)} disabled={edges.start} aria-label={`Scroll ${title} left`} className={arrow}>
+            <ChevronLeft className="size-4" />
+          </button>
+          <button onClick={() => scroll(1)} disabled={edges.end} aria-label={`Scroll ${title} right`} className={arrow}>
+            <ChevronRight className="size-4" />
+          </button>
         </div>
-        <button onClick={() => scroll(-1)} disabled={edges.start} aria-label="Scroll left" className="absolute left-2 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full border border-gold/40 bg-black/70 text-gold backdrop-blur transition hover:bg-gold hover:text-black disabled:opacity-0 sm:grid">
-          <ChevronLeft />
-        </button>
-        <button onClick={() => scroll(1)} disabled={edges.end} aria-label="Scroll right" className="absolute right-2 top-1/2 hidden size-12 -translate-y-1/2 place-items-center rounded-full border border-gold/40 bg-black/70 text-gold backdrop-blur transition hover:bg-gold hover:text-black disabled:opacity-0 sm:grid">
-          <ChevronRight />
-        </button>
+      </div>
+      <div ref={track} onScroll={update} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-[clamp(1.1rem,4vw,3.5rem)] pb-8 pt-5 [scroll-padding-inline:clamp(1.1rem,4vw,3.5rem)] sm:gap-5" role="list" aria-label={title}>
+        {movies.map((m) => (
+          <div role="listitem" key={m.id}>
+            <MovieCard movie={m} onOpen={() => (play("click"), openMovie(m.id))} />
+          </div>
+        ))}
       </div>
     </section>
+  );
+}
+
+export default function MovieCarousel() {
+  const { myList } = useApp();
+  const saved = myList.map((id) => MOVIES.find((m) => m.id === id)).filter(Boolean) as Movie[];
+  const fromClips = MOVIES.filter((m) => m.clipId);
+  return (
+    <div className="relative z-10 -mt-20 sm:-mt-24">
+      <PosterRow id="originals" title="Popular Originals" movies={MOVIES} />
+      {saved.length > 0 && <PosterRow id="my-list" title="My List" movies={saved} />}
+      <PosterRow id="based-on-clips" title="Based on Real Clips" movies={fromClips} />
+    </div>
   );
 }
 

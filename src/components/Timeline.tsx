@@ -18,7 +18,7 @@ function Entry({ e, i }: { e: TimelineEntry; i: number }) {
     <li className="relative grid grid-cols-[2.5rem_1fr] gap-4 md:grid-cols-[1fr_4rem_1fr] md:gap-0">
       {/* marker */}
       <div className="relative flex justify-center md:col-start-2 md:row-start-1">
-        <motion.span initial={{ scale: 0, rotate: 45 }} whileInView={{ scale: 1, rotate: 45 }} viewport={{ once: true, margin: "-120px" }} transition={{ type: "spring", stiffness: 220, damping: 14 }} className="mt-6 block size-4 bg-gradient-to-br from-gold-bright to-gold-deep shadow-[0_0_20px_rgba(245,215,110,.8)]" />
+        <motion.span initial={{ scale: 0, rotate: 45 }} whileInView={{ scale: 1, rotate: 45 }} viewport={{ once: true, margin: "-120px" }} transition={{ type: "spring", stiffness: 220, damping: 14 }} className="mt-6 block size-4 bg-gradient-to-br from-gold-bright to-gold-deep shadow-[0_0_20px_rgba(242,194,122,.8)]" />
       </div>
 
       <motion.div
@@ -83,7 +83,7 @@ export default function Timeline() {
 
         <div className="relative mx-auto max-w-5xl">
           <div className="absolute bottom-0 left-[1.25rem] top-0 w-px bg-white/10 md:left-1/2" aria-hidden />
-          <motion.div style={{ scaleY }} className="absolute bottom-0 left-[1.25rem] top-0 w-px origin-top bg-gradient-to-b from-gold-bright via-gold to-gold-deep shadow-[0_0_12px_rgba(245,215,110,.7)] md:left-1/2" aria-hidden />
+          <motion.div style={{ scaleY }} className="absolute bottom-0 left-[1.25rem] top-0 w-px origin-top bg-gradient-to-b from-gold-bright via-gold to-gold-deep shadow-[0_0_12px_rgba(242,194,122,.7)] md:left-1/2" aria-hidden />
           <ol ref={ref} className="relative">
             {TIMELINE.map((e, i) => (
               <Entry key={e.id} e={e} i={i} />

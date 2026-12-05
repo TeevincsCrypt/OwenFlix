@@ -26,8 +26,8 @@ function VIPCard({ flipped }: { flipped: boolean }) {
         className="relative aspect-[1.586] w-full [transform-style:preserve-3d]"
       >
         {/* Front */}
-        <div className="absolute inset-0 overflow-hidden rounded-[1.4rem] bg-[linear-gradient(135deg,#1c1c1c,#060606_45%,#141414)] p-5 shadow-[0_40px_90px_-30px_rgba(212,175,55,.6)] gold-frame [backface-visibility:hidden] sm:p-7">
-          <div className="pointer-events-none absolute inset-0 opacity-60 mix-blend-screen" style={{ background: `linear-gradient(${115 + t.x * 30}deg, transparent 30%, rgba(255,243,196,.28) ${48 + t.y * 6}%, rgba(159,232,255,.12) 54%, transparent 66%)` }} />
+        <div className="absolute inset-0 overflow-hidden rounded-[1.4rem] bg-[linear-gradient(135deg,#1c1c1c,#060606_45%,#141414)] p-5 shadow-[0_40px_90px_-30px_rgba(217,161,78,.6)] gold-frame [backface-visibility:hidden] sm:p-7">
+          <div className="pointer-events-none absolute inset-0 opacity-60 mix-blend-screen" style={{ background: `linear-gradient(${115 + t.x * 30}deg, transparent 30%, rgba(251,227,184,.28) ${48 + t.y * 6}%, rgba(159,232,255,.12) 54%, transparent 66%)` }} />
           <div className="pointer-events-none absolute -right-10 -top-10 size-48 rounded-full border border-gold/20" />
           <div className="pointer-events-none absolute -right-4 -top-4 size-36 rounded-full border border-gold/15" />
           <div className="relative flex h-full flex-col">
@@ -38,7 +38,7 @@ function VIPCard({ flipped }: { flipped: boolean }) {
               </div>
               <Monogram className="size-10 sm:size-12" />
             </div>
-            <div className="mt-4 h-8 w-11 rounded-md bg-[linear-gradient(135deg,#fff3c4,#d4af37_50%,#8b6914)] p-1 sm:mt-6 sm:h-10 sm:w-14">
+            <div className="mt-4 h-8 w-11 rounded-md bg-[linear-gradient(135deg,#fbe3b8,#d9a14e_50%,#8a5a1f)] p-1 sm:mt-6 sm:h-10 sm:w-14">
               <div className="h-full w-full rounded-sm border border-black/30 [background:linear-gradient(90deg,transparent_45%,rgba(0,0,0,.3)_45%,rgba(0,0,0,.3)_55%,transparent_55%),linear-gradient(transparent_45%,rgba(0,0,0,.3)_45%,rgba(0,0,0,.3)_55%,transparent_55%)]" />
             </div>
             <div className="mt-auto grid grid-cols-2 gap-3 font-display">
@@ -114,14 +114,11 @@ export default function VIPLounge() {
   return (
     <section id="vip" className="section marble overflow-hidden" aria-labelledby="vip-title">
       <Marble opacity={0.4} />
-      {/* velvet curtains + gold lighting */}
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-[12vw] max-w-40 bg-[repeating-linear-gradient(90deg,#3b0a10_0,#5c1018_18px,#2a060b_36px)] opacity-80 [mask-image:linear-gradient(90deg,#000,transparent)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-[12vw] max-w-40 bg-[repeating-linear-gradient(90deg,#3b0a10_0,#5c1018_18px,#2a060b_36px)] opacity-80 [mask-image:linear-gradient(270deg,#000,transparent)]" />
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[60%] w-[80%] -translate-x-1/2 bg-[radial-gradient(50%_100%_at_50%_0%,rgba(245,215,110,.22),transparent)]" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-0 h-[60%] w-[80%] -translate-x-1/2 bg-[radial-gradient(50%_100%_at_50%_0%,rgba(242,194,122,.22),transparent)]" />
       <Particles density={80} />
 
       <div className="container-x relative">
-        <SectionHeading id="vip-title" align="center" kicker="Members only" title={<>The <span className="text-gold">VIP Lounge</span></>} sub="Black marble, velvet, gold light and one very exclusive membership." />
+        <SectionHeading id="vip-title" align="center" kicker="Members only" title={<>The <span className="text-gold">VIP Lounge</span></>} sub="Warm light, a quiet room and one very exclusive membership." />
 
         <VIPCard flipped={claimed} />
 

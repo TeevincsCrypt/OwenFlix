@@ -88,7 +88,7 @@ export default function ChatReplay() {
     }
     const m = res.message!;
     setWall((w) => [...w, m]);
-    setLines((l) => [...l.slice(-40), { user: m.name, text: m.text, color: "#F5D76E", badge: "vip", key: m.id, mine: true }]);
+    setLines((l) => [...l.slice(-40), { user: m.name, text: m.text, color: "#f2c27a", badge: "vip", key: m.id, mine: true }]);
     setText("");
     setStatus({ ok: true, msg: "Message posted. Owen will love it." });
     play("coin");

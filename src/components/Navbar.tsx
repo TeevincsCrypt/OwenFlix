@@ -1,171 +1,318 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Clapperboard, Crown, Menu, Music, PartyPopper, RotateCcw, Ticket, Volume2, VolumeX, X } from "lucide-react";
-import { Logo, OwenPortrait } from "./ui";
+import {
+  Bell,
+  Bookmark,
+  Clapperboard,
+  Compass,
+  Crown,
+  Dices,
+  ExternalLink,
+  Home,
+  Music,
+  PartyPopper,
+  RotateCcw,
+  Search,
+  Ticket,
+  Trophy,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { Logo, Monogram, OwenPortrait } from "./ui";
 import { useSound } from "../lib/sound";
-import { useApp } from "../lib/app";
+import { goTo, useApp } from "../lib/app";
+import { store } from "../lib/storage";
 import { OWEN } from "../config";
 
+type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
+
+/** Tabs across the top bar. */
 export const NAV = [
-  { id: "home", label: "Home" },
   { id: "originals", label: "Originals" },
-  { id: "archives", label: "The Archives" },
-  { id: "bonus-hunts", label: "Bonus Hunts" },
-  { id: "hall-of-fame", label: "Hall of Fame" },
-  { id: "vip", label: "VIP Lounge" },
+  { id: "archives", label: "Clips" },
+  { id: "history", label: "Timeline" },
+  { id: "slot", label: "Specials" },
 ];
 
-export default function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
+/** Icons down the side rail (desktop). */
+const RAIL: { id: string; label: string; icon: Icon }[] = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "originals", label: "Originals", icon: Compass },
+  { id: "my-list", label: "My List", icon: Bookmark },
+  { id: "archives", label: "Clips", icon: Clapperboard },
+  { id: "slot", label: "The Golden Machine", icon: Dices },
+  { id: "hall-of-fame", label: "Hall of Fame", icon: Trophy },
+  { id: "vip", label: "VIP Lounge", icon: Crown },
+];
+
+/** Bottom tab bar (phones). */
+const TABS: { id: string; label: string; icon: Icon }[] = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "originals", label: "Originals", icon: Compass },
+  { id: "archives", label: "Clips", icon: Clapperboard },
+  { id: "slot", label: "Specials", icon: Dices },
+  { id: "vip", label: "VIP", icon: Crown },
+];
+
+const WATCHED = Array.from(new Set([...NAV, ...RAIL, ...TABS].map((n) => n.id)));
+
+function useActiveSection() {
   const [active, setActive] = useState("home");
-  const [menu, setMenu] = useState(false);
-  const [profile, setProfile] = useState(false);
-  const { soundOn, setSoundOn, musicOn, setMusicOn, play } = useSound();
-  const { openTrailer, openFinale, replayIntro, foundTicket } = useApp();
-  const profileRef = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 30);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  // Highlight the section in view
-  useEffect(() => {
-    const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const els = WATCHED.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
         const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
         if (vis) setActive(vis.target.id);
       },
-      { rootMargin: "-40% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
+      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.2, 0.5] },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
+  return active;
+}
+
+function useOutside<T extends HTMLElement>(open: boolean, close: () => void) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && close();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, close]);
+  return ref;
+}
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const active = useActiveSection();
+  const { play } = useSound();
+  const { myList, openFinale, replayIntro } = useApp();
 
   useEffect(() => {
-    if (!profile) return;
-    const close = (e: MouseEvent) => !profileRef.current?.contains(e.target as Node) && setProfile(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setProfile(false);
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", esc);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", esc);
-    };
-  }, [profile]);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const go = (id: string) => {
     play("click");
-    setMenu(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    goTo(id === "my-list" && !myList.length ? "originals" : id);
   };
 
-  const badge = (
-    <span className="flex items-center gap-1.5">
-      <Crown className="size-3.5" /> Tribute Edition
-    </span>
+  return (
+    <>
+      {/* Side rail */}
+      <aside className="fixed inset-y-0 left-0 z-[91] hidden w-[76px] flex-col items-center border-r border-white/[0.06] bg-ink py-5 md:flex" aria-label="Sections">
+        <button onClick={() => go("home")} aria-label="OwenFlix home" className="rounded-xl transition hover:scale-105">
+          <Monogram className="size-10" />
+        </button>
+        <nav className="mt-14 flex flex-col items-center gap-2">
+          {RAIL.map(({ id, label, icon: I }) => {
+            const on = active === id;
+            return (
+              <button key={id} onClick={() => go(id)} aria-label={label} aria-current={on ? "true" : undefined} className={`group relative grid size-11 place-items-center rounded-xl transition ${on ? "bg-gold/10 text-gold" : "text-white/45 hover:bg-white/5 hover:text-white"}`}>
+                <I className="size-[21px]" strokeWidth={1.7} />
+                {on && <motion.span layoutId="rail-dot" className="absolute -left-[17px] h-6 w-[3px] rounded-r-full bg-gold shadow-[0_0_12px_rgba(217,161,78,.9)]" />}
+                <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-ink-3 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:opacity-100 group-focus-visible:opacity-100">{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="mt-auto flex flex-col items-center gap-2">
+          {[
+            { label: "The grand finale", icon: PartyPopper, fn: openFinale },
+            { label: "Replay the intro", icon: RotateCcw, fn: replayIntro },
+          ].map(({ label, icon: I, fn }) => (
+            <button key={label} onClick={() => (play("click"), fn())} aria-label={label} className="group relative grid size-11 place-items-center rounded-xl text-white/45 transition hover:bg-white/5 hover:text-white">
+              <I className="size-[21px]" strokeWidth={1.7} />
+              <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-ink-3 px-2.5 py-1.5 text-xs text-white opacity-0 shadow-xl ring-1 ring-white/10 transition group-hover:opacity-100 group-focus-visible:opacity-100">{label}</span>
+            </button>
+          ))}
+        </div>
+      </aside>
+
+      {/* Top bar */}
+      <header className={`fixed left-0 right-0 top-0 z-[90] transition-colors duration-300 md:left-[76px] ${scrolled ? "border-b border-white/[0.06] bg-ink/85 backdrop-blur-xl" : "bg-gradient-to-b from-black/70 to-transparent"}`}>
+        <div className="flex h-16 items-center gap-6 px-[clamp(1.1rem,4vw,3.5rem)] sm:h-[76px]">
+          <button onClick={() => go("home")} aria-label="OwenFlix home" className="flex shrink-0 items-center gap-2.5">
+            <Monogram className="size-8 md:hidden" />
+            <Logo />
+          </button>
+
+          <nav className="mx-auto hidden items-center gap-10 lg:flex" aria-label="Main">
+            {NAV.map((n) => {
+              const on = active === n.id;
+              return (
+                <button key={n.id} onClick={() => go(n.id)} aria-current={on ? "true" : undefined} className={`relative py-2 text-[0.95rem] transition ${on ? "font-medium text-white" : "text-white/60 hover:text-white"}`}>
+                  {n.label}
+                  {on && (
+                    <motion.span layoutId="tab-glow" className="absolute -bottom-2 left-1/2 h-[6px] w-8 -translate-x-1/2">
+                      <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-t-full bg-gold" />
+                      <span className="absolute -inset-x-2 -bottom-1 h-4 rounded-full bg-gold/40 blur-md" />
+                    </motion.span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          <TopActions />
+        </div>
+      </header>
+
+      {/* Bottom tab bar (phones) */}
+      <nav className="fixed inset-x-0 bottom-0 z-[90] border-t border-white/[0.07] bg-ink/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden" aria-label="Sections">
+        <ul className="grid grid-cols-5">
+          {TABS.map(({ id, label, icon: I }) => {
+            const on = active === id;
+            return (
+              <li key={id}>
+                <button onClick={() => go(id)} aria-current={on ? "true" : undefined} className={`flex w-full flex-col items-center gap-1 py-2.5 text-[0.65rem] transition ${on ? "text-gold" : "text-white/50"}`}>
+                  <I className="size-[21px]" strokeWidth={1.7} />
+                  {label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </>
   );
+}
+
+// ---------------------------------------------------------------- Search, alerts, profile
+const ALERTS = [
+  { id: "a1", title: "New Original: The Slot King", text: "The flagship tribute production is now streaming.", action: { movie: "the-slot-king" } },
+  { id: "a2", title: "The Golden Machine is open", text: "Pull the lever. Every single spin wins.", action: { section: "slot" } },
+  { id: "a3", title: "Something golden is hidden", text: "A Golden Ticket is tucked away somewhere on this page.", action: { section: "coming-soon" } },
+  { id: "a4", title: "Watch the real thing", text: "Catch Owen live on Kick.", action: { href: OWEN.links.kick } },
+] as const;
+
+function TopActions() {
+  const { soundOn, setSoundOn, musicOn, setMusicOn, play } = useSound();
+  const { openSearch, openMovie, openTrailer, openFinale, replayIntro, foundTicket } = useApp();
+  const [alerts, setAlerts] = useState(false);
+  const [profile, setProfile] = useState(false);
+  const [seen, setSeen] = useState(() => store.get("alerts-seen", false));
+  const alertsRef = useOutside<HTMLDivElement>(alerts, () => setAlerts(false));
+  const profileRef = useOutside<HTMLDivElement>(profile, () => setProfile(false));
+
+  const iconBtn = "grid size-10 place-items-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white";
+  const panel = "absolute right-0 top-12 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-ink-2/95 p-2 shadow-2xl shadow-black backdrop-blur-xl";
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-[90] transition-all duration-500 ${scrolled ? "border-b border-gold/10 bg-ink/80 backdrop-blur-xl" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
-      <nav className="container-x flex h-16 items-center gap-4 sm:h-20 sm:gap-8" aria-label="Main">
-        <button onClick={() => go("home")} aria-label="OwenSlots Originals home" className="shrink-0">
-          <span className="hidden sm:block">
-            <Logo />
-          </span>
-          <span className="block sm:hidden">
-            <Logo compact />
-          </span>
+    <div className="ml-auto flex items-center gap-1 sm:gap-2 lg:ml-0">
+      <button onClick={() => (play("click"), openSearch())} aria-label="Search" className={iconBtn}>
+        <Search className="size-[19px]" />
+      </button>
+
+      <div className="relative" ref={alertsRef}>
+        <button
+          onClick={() => {
+            play("click");
+            setAlerts((v) => !v);
+            setProfile(false);
+            setSeen(true);
+            store.set("alerts-seen", true);
+          }}
+          aria-label="Notifications"
+          aria-expanded={alerts}
+          className={`${iconBtn} relative`}
+        >
+          <Bell className="size-[19px]" />
+          {!seen && <span className="absolute right-2.5 top-2.5 size-2 rounded-full bg-gold ring-2 ring-ink" />}
         </button>
-
-        <ul className="hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => (
-            <li key={n.id}>
-              <button onClick={() => go(n.id)} className={`relative rounded-full px-3 py-2 text-sm transition ${active === n.id ? "text-white" : "text-white/60 hover:text-white"}`} aria-current={active === n.id ? "true" : undefined}>
-                {n.label}
-                {active === n.id && <motion.span layoutId="nav-dot" className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-transparent via-gold-bright to-transparent" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2.5">
-          <span className="hidden rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 font-display text-[0.62rem] font-semibold tracking-[0.18em] text-gold-bright md:inline-flex">{badge}</span>
-          <button onClick={() => setMusicOn(!musicOn)} aria-label={musicOn ? "Turn music off" : "Turn music on"} aria-pressed={musicOn} className={`grid size-10 place-items-center rounded-full transition hover:bg-white/10 ${musicOn && soundOn ? "text-gold-bright" : "text-white/50"}`}>
-            <Music className="size-[18px]" />
-          </button>
-          <button onClick={() => setSoundOn(!soundOn)} aria-label={soundOn ? "Mute sound" : "Unmute sound"} aria-pressed={soundOn} className={`grid size-10 place-items-center rounded-full transition hover:bg-white/10 ${soundOn ? "text-gold-bright" : "text-white/50"}`}>
-            {soundOn ? <Volume2 className="size-[18px]" /> : <VolumeX className="size-[18px]" />}
-          </button>
-
-          <div className="relative" ref={profileRef}>
-            <button onClick={() => setProfile((v) => !v)} aria-label="Profile menu" aria-expanded={profile} className="size-10 overflow-hidden rounded-lg ring-1 ring-gold/50 transition hover:ring-gold-bright">
-              <OwenPortrait className="h-full w-full" />
-            </button>
-            <AnimatePresence>
-              {profile && (
-                <motion.div initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} className="glass absolute right-0 top-12 w-64 rounded-2xl bg-ink/90 p-2 shadow-2xl">
-                  <div className="flex items-center gap-3 border-b border-white/10 p-3">
-                    <OwenPortrait className="size-11 rounded-lg" />
-                    <div>
-                      <p className="font-display font-bold tracking-wider text-gold">{OWEN.name.toUpperCase()}</p>
-                      <p className="text-xs text-white/60">VIP · Legendary · Guest of honour</p>
-                    </div>
-                  </div>
-                  {[
-                    { icon: Clapperboard, label: "Play the trailer", fn: openTrailer },
-                    { icon: PartyPopper, label: "The grand finale", fn: openFinale },
-                    { icon: RotateCcw, label: "Replay the intro", fn: replayIntro },
-                  ].map(({ icon: Icon, label, fn }) => (
-                    <button key={label} onClick={() => (setProfile(false), play("click"), fn())} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/80 transition hover:bg-gold/10 hover:text-white">
-                      <Icon className="size-4 text-gold" /> {label}
-                    </button>
-                  ))}
-                  <p className="flex items-center gap-3 px-3 py-2 text-xs text-white/50">
-                    <Ticket className="size-4 text-gold" /> Golden ticket: {foundTicket ? <span className="text-gold-bright">found ✓</span> : "still hidden…"}
-                  </p>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-
-          <button onClick={() => setMenu(true)} className="grid size-10 place-items-center rounded-full text-white/80 hover:bg-white/10 lg:hidden" aria-label="Open menu">
-            <Menu className="size-5" />
-          </button>
-        </div>
-      </nav>
-
-      <AnimatePresence>
-        {menu && (
-          <motion.div className="fixed inset-0 z-[95] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMenu(false)} />
-            <motion.div className="marble absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col border-l border-gold/20 p-6" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", damping: 28, stiffness: 260 }} role="dialog" aria-label="Menu">
-              <div className="flex items-center justify-between">
-                <Logo />
-                <button onClick={() => setMenu(false)} aria-label="Close menu" className="grid size-10 place-items-center rounded-full hover:bg-white/10">
-                  <X className="size-5" />
-                </button>
-              </div>
-              <span className="mt-6 self-start rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 font-display text-[0.62rem] tracking-[0.18em] text-gold-bright">{badge}</span>
-              <ul className="mt-6 space-y-1">
-                {NAV.map((n, i) => (
-                  <motion.li key={n.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.05 * i }}>
-                    <button onClick={() => go(n.id)} className={`w-full rounded-xl px-4 py-3.5 text-left font-display text-lg tracking-wider transition ${active === n.id ? "bg-gold/10 text-gold-bright" : "text-white/80 hover:bg-white/5"}`}>
-                      {n.label}
-                    </button>
-                  </motion.li>
-                ))}
-              </ul>
-              <button onClick={() => (setMenu(false), openFinale())} className="btn-gold mt-auto w-full">
-                <PartyPopper className="size-4" /> Grand finale
-              </button>
+        <AnimatePresence>
+          {alerts && (
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className={panel}>
+              <p className="px-3 pb-1 pt-2 text-xs font-medium uppercase tracking-[0.16em] text-white/40">Notifications</p>
+              {ALERTS.map((a) => {
+                const inner = (
+                  <>
+                    <span className="mt-1.5 size-2 shrink-0 rounded-full bg-gold" />
+                    <span>
+                      <span className="flex items-center gap-1.5 text-sm font-medium text-white">
+                        {a.title} {"href" in a.action && <ExternalLink className="size-3 text-white/40" />}
+                      </span>
+                      <span className="block text-xs text-white/55">{a.text}</span>
+                    </span>
+                  </>
+                );
+                const cls = "flex w-full gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/5";
+                return "href" in a.action ? (
+                  <a key={a.id} href={a.action.href} target="_blank" rel="noopener noreferrer" className={cls} onClick={() => setAlerts(false)}>
+                    {inner}
+                  </a>
+                ) : (
+                  <button
+                    key={a.id}
+                    className={cls}
+                    onClick={() => {
+                      setAlerts(false);
+                      play("click");
+                      if ("movie" in a.action) openMovie(a.action.movie);
+                      else if ("section" in a.action) goTo(a.action.section);
+                    }}
+                  >
+                    {inner}
+                  </button>
+                );
+              })}
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </header>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <button onClick={() => setSoundOn(!soundOn)} aria-label={soundOn ? "Mute sound" : "Unmute sound"} aria-pressed={soundOn} className={`${iconBtn} hidden sm:grid`}>
+        {soundOn ? <Volume2 className="size-[19px]" /> : <VolumeX className="size-[19px] text-white/45" />}
+      </button>
+
+      <div className="relative ml-1" ref={profileRef}>
+        <button onClick={() => (setProfile((v) => !v), setAlerts(false))} aria-label="Profile menu" aria-expanded={profile} className="size-9 overflow-hidden rounded-full ring-2 ring-white/15 transition hover:ring-gold sm:size-10">
+          <OwenPortrait className="h-full w-full" />
+        </button>
+        <AnimatePresence>
+          {profile && (
+            <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className={panel}>
+              <div className="flex items-center gap-3 border-b border-white/10 p-3">
+                <OwenPortrait className="size-11 rounded-full" />
+                <div>
+                  <p className="font-semibold text-white">{OWEN.name}</p>
+                  <p className="text-xs text-white/55">VIP · Guest of honour</p>
+                </div>
+              </div>
+              {[
+                { icon: Clapperboard, label: "Play the trailer", fn: openTrailer },
+                { icon: PartyPopper, label: "The grand finale", fn: openFinale },
+                { icon: RotateCcw, label: "Replay the intro", fn: replayIntro },
+              ].map(({ icon: I, label, fn }) => (
+                <button key={label} onClick={() => (setProfile(false), play("click"), fn())} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/80 transition hover:bg-white/5 hover:text-white">
+                  <I className="size-4 text-gold" /> {label}
+                </button>
+              ))}
+              <div className="mt-1 border-t border-white/10 pt-1">
+                <button onClick={() => setMusicOn(!musicOn)} aria-pressed={musicOn} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/80 transition hover:bg-white/5">
+                  <Music className="size-4 text-gold" /> Lounge music <span className="ml-auto text-xs text-white/45">{musicOn ? "On" : "Off"}</span>
+                </button>
+                <button onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-white/80 transition hover:bg-white/5">
+                  {soundOn ? <Volume2 className="size-4 text-gold" /> : <VolumeX className="size-4 text-gold" />} Sound effects <span className="ml-auto text-xs text-white/45">{soundOn ? "On" : "Off"}</span>
+                </button>
+                <p className="flex items-center gap-3 px-3 py-2.5 text-sm text-white/55">
+                  <Ticket className="size-4 text-gold" /> Golden ticket <span className="ml-auto text-xs">{foundTicket ? <span className="text-gold">Found ✓</span> : "Hidden"}</span>
+                </p>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
   );
 }

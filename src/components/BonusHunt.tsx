@@ -32,7 +32,7 @@ function TiltCard({ card, i }: { card: (typeof BONUS_HUNT_CARDS)[number]; i: num
         <div className="relative aspect-[4/3] overflow-hidden">
           <PosterArt art={card.art as ArtKey} palette={PALETTES[card.palette]} variant="landscape" className="transition-transform duration-700 group-hover:scale-110" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-2 via-transparent to-transparent" />
-          <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: `radial-gradient(circle at ${50 + t.x * 40}% ${50 + t.y * 40}%, rgba(255,243,196,.25), transparent 50%)` }} />
+          <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100" style={{ background: `radial-gradient(circle at ${50 + t.x * 40}% ${50 + t.y * 40}%, rgba(251,227,184,.25), transparent 50%)` }} />
           <span className="absolute left-4 top-4 font-display text-xs tracking-[0.3em] text-gold-bright">No. {String(i + 1).padStart(2, "0")}</span>
         </div>
         <div className="p-5">
@@ -75,7 +75,7 @@ function Journey() {
 
       <div className="relative mt-10">
         <div className="h-2 rounded-full bg-white/10" />
-        <motion.div className="absolute left-0 top-0 h-2 rounded-full bg-gradient-to-r from-gold-deep via-gold to-gold-bright shadow-[0_0_20px_rgba(245,215,110,.8)]" animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} />
+        <motion.div className="absolute left-0 top-0 h-2 rounded-full bg-gradient-to-r from-gold-deep via-gold to-gold-bright shadow-[0_0_20px_rgba(242,194,122,.8)]" animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }} />
         <ol className="absolute inset-x-0 -top-2 flex justify-between">
           {HUNT_STAGES.map((s, i) => (
             <li key={s.label}>
@@ -87,7 +87,7 @@ function Journey() {
                 }}
                 aria-label={`Stage ${i + 1}: ${s.label}`}
                 aria-current={i === stage ? "step" : undefined}
-                className={`grid size-6 place-items-center rounded-full border-2 transition ${i <= stage ? "border-gold-bright bg-gold shadow-[0_0_14px_rgba(245,215,110,.9)]" : "border-white/30 bg-ink"}`}
+                className={`grid size-6 place-items-center rounded-full border-2 transition ${i <= stage ? "border-gold-bright bg-gold shadow-[0_0_14px_rgba(242,194,122,.9)]" : "border-white/30 bg-ink"}`}
               >
                 <span className="sr-only">{s.label}</span>
               </button>
@@ -116,7 +116,7 @@ export default function BonusHunt() {
   return (
     <section id="bonus-hunts" className="section overflow-hidden" aria-labelledby="hunt-title">
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#080808,#0e0c08_40%,#080808)]" />
-      <div className="absolute inset-0 -z-10 opacity-40 [background-image:linear-gradient(rgba(212,175,55,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(212,175,55,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_40%,#000,transparent)]" />
+      <div className="absolute inset-0 -z-10 opacity-40 [background-image:linear-gradient(rgba(217,161,78,.07)_1px,transparent_1px),linear-gradient(90deg,rgba(217,161,78,.07)_1px,transparent_1px)] [background-size:64px_64px] [mask-image:radial-gradient(70%_60%_at_50%_40%,#000,transparent)]" />
       <Particles density={30} />
       <div className="container-x relative">
         <SectionHeading id="hunt-title" kicker="Bonus Hunts" title={<>Welcome to the <span className="text-gold">Bonus Hunt Room.</span></>} sub="Six cinematic chapters from the world of the hunt. Hover, tilt, explore." />

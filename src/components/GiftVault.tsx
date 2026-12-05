@@ -19,10 +19,10 @@ function VaultDoor({ phase }: { phase: Phase }) {
           <stop offset="1" stopColor="#121417" />
         </linearGradient>
         <linearGradient id="vd-gold" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff3c4" />
-          <stop offset=".4" stopColor="#f5d76e" />
-          <stop offset=".7" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#8b6914" />
+          <stop offset="0" stopColor="#fbe3b8" />
+          <stop offset=".4" stopColor="#f2c27a" />
+          <stop offset=".7" stopColor="#d9a14e" />
+          <stop offset="1" stopColor="#8a5a1f" />
         </linearGradient>
         <radialGradient id="vd-face" cx=".4" cy=".35">
           <stop offset="0" stopColor="#4a5058" />
@@ -48,8 +48,8 @@ function VaultDoor({ phase }: { phase: Phase }) {
             </g>
           );
         })}
-        <circle cx="200" cy="200" r="30" fill="url(#vd-gold)" stroke="#fff3c4" strokeWidth="2" />
-        <text x="200" y="212" textAnchor="middle" fontFamily="Cinzel, serif" fontWeight="700" fontSize="34" fill="#5c4510">
+        <circle cx="200" cy="200" r="30" fill="url(#vd-gold)" stroke="#fbe3b8" strokeWidth="2" />
+        <text x="200" y="212" textAnchor="middle" fontFamily="Outfit Variable, sans-serif" fontWeight="700" fontSize="34" fill="#5c4510">
           O
         </text>
       </motion.g>
@@ -83,7 +83,7 @@ export default function GiftVault() {
 
         <div className="relative mx-auto mt-12 aspect-square w-[min(84vw,26rem)]" style={{ perspective: 1400 }}>
           {/* Inside the vault: light and gold */}
-          <div className="absolute inset-[4%] overflow-hidden rounded-full bg-[radial-gradient(circle,#fff3c4_0%,#f5d76e_25%,#8b6914_60%,#1a1204_100%)]">
+          <div className="absolute inset-[4%] overflow-hidden rounded-full bg-[radial-gradient(circle,#fbe3b8_0%,#f2c27a_25%,#8a5a1f_60%,#1a1204_100%)]">
             {phase === "open" && <Particles density={50} color="255,255,255" />}
           </div>
           <AnimatePresence>

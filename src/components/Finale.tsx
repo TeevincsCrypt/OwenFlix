@@ -55,9 +55,9 @@ export default function Finale({ onClose, onReplay }: { onClose: () => void; onR
 
   return (
     <motion.div className="fixed inset-0 z-[145] overflow-hidden bg-black" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 1.2 }} role="dialog" aria-label="The grand finale">
-      <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: step >= 0 ? 1 : 0 }} transition={{ duration: 2 }} style={{ background: "radial-gradient(50% 45% at 50% 50%, rgba(245,215,110,.28), rgba(212,175,55,.06) 50%, transparent 75%)" }} />
+      <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: step >= 0 ? 1 : 0 }} transition={{ duration: 2 }} style={{ background: "radial-gradient(50% 45% at 50% 50%, rgba(242,194,122,.28), rgba(217,161,78,.06) 50%, transparent 75%)" }} />
       <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: step >= 3 ? 1 : 0 }} transition={{ duration: 1.5 }}>
-        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,rgba(245,215,110,.35),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_50%_50%,rgba(242,194,122,.35),transparent_70%)]" />
         <Particles density={120} />
       </motion.div>
 
@@ -70,7 +70,7 @@ export default function Finale({ onClose, onReplay }: { onClose: () => void; onR
           )}
           {step === 3 && (
             <motion.div key="reveal" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <motion.h2 initial={{ opacity: 0, scale: 0.7, filter: "blur(20px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 1.6, ease: [0.2, 0.7, 0.2, 1] }} className="font-display text-[clamp(2.6rem,11vw,9rem)] font-black leading-[0.95] text-gold drop-shadow-[0_0_60px_rgba(245,215,110,.45)]">
+              <motion.h2 initial={{ opacity: 0, scale: 0.7, filter: "blur(20px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 1.6, ease: [0.2, 0.7, 0.2, 1] }} className="font-display text-[clamp(2.6rem,11vw,9rem)] font-black leading-[0.95] text-gold drop-shadow-[0_0_60px_rgba(242,194,122,.45)]">
                 {MESSAGES.finale.headline.split(", ").map((part, k, arr) => (
                   <span key={k} className="block">
                     {part}

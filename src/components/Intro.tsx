@@ -97,14 +97,14 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: stage >= 0 ? 1 : 0 }}
         transition={{ duration: 2.4, ease: "easeOut" }}
-        style={{ background: "radial-gradient(60% 45% at 50% 42%, rgba(245,215,110,.22), rgba(212,175,55,.06) 45%, transparent 70%)" }}
+        style={{ background: "radial-gradient(60% 45% at 50% 42%, rgba(242,194,122,.22), rgba(217,161,78,.06) 45%, transparent 70%)" }}
       />
       <motion.div
         className="absolute left-1/2 top-0 h-[70vh] w-[60vw] -translate-x-1/2"
         initial={{ opacity: 0, scaleY: 0.2 }}
         animate={{ opacity: stage >= 0 ? 0.5 : 0, scaleY: stage >= 0 ? 1 : 0.2 }}
         transition={{ duration: 3, ease: "easeOut" }}
-        style={{ transformOrigin: "top", background: "conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(245,215,110,.18) 180deg, transparent 200deg)" }}
+        style={{ transformOrigin: "top", background: "conic-gradient(from 180deg at 50% 0%, transparent 160deg, rgba(242,194,122,.18) 180deg, transparent 200deg)" }}
       />
       <motion.div className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: stage >= 1 ? 1 : 0 }} transition={{ duration: 2 }}>
         <Particles density={90} />
@@ -116,7 +116,7 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
         <AnimatePresence>
           {stage >= 2 && (
             <motion.div initial={{ opacity: 0, scale: 0.86, filter: "blur(10px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 1.6, ease: [0.2, 0.7, 0.2, 1] }} className="flex flex-col items-center">
-              <Monogram className="size-16 drop-shadow-[0_0_30px_rgba(245,215,110,.45)] sm:size-20" />
+              <Monogram className="size-16 drop-shadow-[0_0_30px_rgba(242,194,122,.45)] sm:size-20" />
               <p className="mt-4 font-display text-xl font-bold tracking-[0.32em] text-gold sm:text-3xl">OWENSLOTS</p>
               <p className="mt-1 font-display text-[0.62rem] tracking-[0.9em] text-white/60 sm:text-xs">ORIGINALS</p>
             </motion.div>
@@ -140,7 +140,7 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
                 initial={{ opacity: 0, y: 24, filter: "blur(14px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 transition={{ duration: 1.6, ease: [0.2, 0.7, 0.2, 1] }}
-                className="font-display text-[clamp(3rem,13vw,9rem)] font-black leading-none tracking-[0.06em] text-gold drop-shadow-[0_0_40px_rgba(212,175,55,.35)]"
+                className="font-display text-[clamp(3rem,13vw,9rem)] font-black leading-none tracking-[0.06em] text-gold drop-shadow-[0_0_40px_rgba(217,161,78,.35)]"
               >
                 {OWEN.displayName}
               </motion.h1>
@@ -166,7 +166,7 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
                   Enter the experience
                 </button>
                 <label className="flex cursor-pointer items-center gap-2 text-xs tracking-widest text-white/50">
-                  <input type="checkbox" className="accent-[#d4af37]" checked={musicOn} onChange={(e) => setMusicOn(e.target.checked)} />
+                  <input type="checkbox" className="accent-[#d9a14e]" checked={musicOn} onChange={(e) => setMusicOn(e.target.checked)} />
                   <Music className="size-3.5" /> PLAY LOUNGE MUSIC
                 </label>
               </motion.div>

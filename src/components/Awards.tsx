@@ -24,18 +24,18 @@ export function Trophy({ topper, className = "" }: { topper: TrophyTopper; class
     <svg viewBox="0 0 200 240" className={className} aria-hidden>
       <defs>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#fff3c4" />
-          <stop offset=".35" stopColor="#f5d76e" />
-          <stop offset=".65" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#8b6914" />
+          <stop offset="0" stopColor="#fbe3b8" />
+          <stop offset=".35" stopColor="#f2c27a" />
+          <stop offset=".65" stopColor="#d9a14e" />
+          <stop offset="1" stopColor="#8a5a1f" />
         </linearGradient>
         <radialGradient id={`${id}h`}>
-          <stop offset="0" stopColor="#f5d76e" stopOpacity=".55" />
-          <stop offset="1" stopColor="#f5d76e" stopOpacity="0" />
+          <stop offset="0" stopColor="#f2c27a" stopOpacity=".55" />
+          <stop offset="1" stopColor="#f2c27a" stopOpacity="0" />
         </radialGradient>
       </defs>
       <circle cx="100" cy="100" r="96" fill={`url(#${id}h)`} />
-      <path d={tops[topper]} fill={topper === "mic" ? "none" : g} stroke={topper === "mic" ? g : "#fff3c4"} strokeWidth={topper === "mic" ? 5 : 1} strokeLinecap="round" />
+      <path d={tops[topper]} fill={topper === "mic" ? "none" : g} stroke={topper === "mic" ? g : "#fbe3b8"} strokeWidth={topper === "mic" ? 5 : 1} strokeLinecap="round" />
       <path d="M56,60 L144,60 Q146,128 100,142 Q54,128 56,60 Z" fill={g} />
       <path d="M68,66 Q70,118 100,132" stroke="#fff" strokeOpacity=".55" strokeWidth="4" fill="none" strokeLinecap="round" />
       <path d="M58,70 Q28,70 32,98 Q36,122 66,120 M142,70 Q172,70 168,98 Q164,122 134,120" fill="none" stroke={g} strokeWidth="9" />
@@ -60,14 +60,14 @@ function AwardCard({ award, open, onOpen, index }: { award: Award; open: boolean
       <motion.button onClick={onOpen} disabled={open} animate={{ rotateY: open ? 180 : 0 }} transition={{ duration: 0.9, ease: [0.3, 0.7, 0.2, 1] }} className="relative h-full w-full [transform-style:preserve-3d]" aria-label={open ? award.title : `Open envelope ${index + 1}`}>
         {/* Envelope (front) */}
         <div className="absolute inset-0 flex flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#1a1508] to-[#0a0906] p-5 gold-frame [backface-visibility:hidden]">
-          <div className="absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-[linear-gradient(160deg,transparent_49.5%,rgba(212,175,55,.25)_50%,transparent_50.5%),linear-gradient(200deg,transparent_49.5%,rgba(212,175,55,.25)_50%,transparent_50.5%)]" />
+          <div className="absolute inset-x-0 top-0 h-1/2 rounded-t-2xl bg-[linear-gradient(160deg,transparent_49.5%,rgba(217,161,78,.25)_50%,transparent_50.5%),linear-gradient(200deg,transparent_49.5%,rgba(217,161,78,.25)_50%,transparent_50.5%)]" />
           <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-ruby to-[#6d0a0e] font-display text-xl font-black text-gold-bright shadow-[0_0_20px_rgba(215,25,32,.6)]">O</span>
           <p className="mt-5 font-display text-xs tracking-[0.4em] text-gold">ENVELOPE {String(index + 1).padStart(2, "0")}</p>
           <p className="mt-2 text-xs text-white/40">Tap to open</p>
         </div>
         {/* Award (back) */}
         <div className="absolute inset-0 flex flex-col items-center rounded-2xl bg-[radial-gradient(circle_at_50%_25%,#2a210a,#0b0a07_70%)] p-5 text-center gold-frame [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          <Trophy topper={award.topper} className="h-28 w-auto drop-shadow-[0_10px_20px_rgba(212,175,55,.35)]" />
+          <Trophy topper={award.topper} className="h-28 w-auto drop-shadow-[0_10px_20px_rgba(217,161,78,.35)]" />
           <p className="mt-2 font-display text-[0.95rem] font-bold leading-snug tracking-wide text-gold-static">{award.title}</p>
           <p className="mt-2 text-xs leading-relaxed text-white/60">{award.citation}</p>
           <p className="mt-auto font-display text-[0.65rem] tracking-[0.3em] text-white/50">
@@ -164,7 +164,7 @@ export default function Awards() {
                 ) : (
                   <motion.div key="w" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                     <motion.div initial={{ y: 120, scale: 0.6 }} animate={{ y: 0, scale: 1 }} transition={{ type: "spring", stiffness: 90, damping: 14 }}>
-                      <Trophy topper={FINAL_AWARD.topper} className="mx-auto h-48 w-auto drop-shadow-[0_0_50px_rgba(245,215,110,.7)] sm:h-64" />
+                      <Trophy topper={FINAL_AWARD.topper} className="mx-auto h-48 w-auto drop-shadow-[0_0_50px_rgba(242,194,122,.7)] sm:h-64" />
                     </motion.div>
                     <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }} className="mt-4 font-display text-xs tracking-[0.5em] text-gold sm:text-sm">
                       {FINAL_AWARD.title.toUpperCase()}

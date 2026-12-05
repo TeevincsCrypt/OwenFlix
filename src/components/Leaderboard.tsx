@@ -20,7 +20,7 @@ function Count({ to, run }: { to: number; run: boolean }) {
   );
 }
 
-const MEDAL = ["from-[#fff3c4] via-gold to-gold-deep", "from-white via-[#c9ced6] to-[#6b7280]", "from-[#ffd2a6] via-[#cd7f32] to-[#6b3a12]"];
+const MEDAL = ["from-[#fbe3b8] via-gold to-gold-deep", "from-white via-[#c9ced6] to-[#6b7280]", "from-[#ffd2a6] via-[#cd7f32] to-[#6b3a12]"];
 
 export default function Leaderboard() {
   const ref = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ export default function Leaderboard() {
             {revealed && (
               <motion.li key="owen" layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} className="relative overflow-hidden border-b border-gold/30 bg-gold/15">
                 <div className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 px-4 py-4 sm:grid-cols-[4rem_1fr_10rem] sm:px-6">
-                  <Crown className="size-7 text-gold-bright drop-shadow-[0_0_10px_#f5d76e]" />
+                  <Crown className="size-7 text-gold-bright drop-shadow-[0_0_10px_#f2c27a]" />
                   <div className="flex items-center gap-3">
                     <OwenPortrait className="size-10 shrink-0 rounded-lg ring-1 ring-gold" />
                     <div>
@@ -116,7 +116,7 @@ export default function Leaderboard() {
       <AnimatePresence>
         {overlay && (
           <motion.div className="fixed inset-0 z-[130] grid place-items-center bg-black/90 px-6 text-center backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => revealed && setOverlay(false)} role="dialog" aria-label="Champion reveal">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(245,215,110,.3),transparent_60%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(242,194,122,.3),transparent_60%)]" />
             <AnimatePresence mode="wait">
               {!revealed ? (
                 <motion.p key="drum" className="relative font-display text-sm tracking-[0.5em] text-white/70" initial={{ opacity: 0 }} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ repeat: Infinity, duration: 0.6 }}>
@@ -124,7 +124,7 @@ export default function Leaderboard() {
                 </motion.p>
               ) : (
                 <motion.div key="win" className="relative" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 180, damping: 12 }}>
-                  <Crown className="mx-auto size-20 text-gold-bright drop-shadow-[0_0_30px_#f5d76e] sm:size-28" strokeWidth={1.2} />
+                  <Crown className="mx-auto size-20 text-gold-bright drop-shadow-[0_0_30px_#f2c27a] sm:size-28" strokeWidth={1.2} />
                   <p className="mt-6 font-display text-sm tracking-[0.5em] text-white/70">TONIGHT&rsquo;S REAL WINNER IS</p>
                   <p className="mt-2 font-display text-[clamp(4rem,18vw,11rem)] font-black leading-none text-gold">OWEN.</p>
                   <button onClick={() => setOverlay(false)} className="btn-ghost mt-10">

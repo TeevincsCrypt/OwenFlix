@@ -72,7 +72,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <path d="M200,-60 L90,400 L310,400 Z" fill={c.p.glow} opacity={0.07} />
       <circle cx={200} cy={190} r={125} fill={c.p.glow} opacity={0.28} filter={c.g("blur")} />
       <Bulbs pts={ring(28, 200, 190, 150)} c={c} r={4.5} />
-      <path d={crown(200, 112, 74)} fill={c.g("gold")} stroke="#fff3c4" strokeWidth={1} />
+      <path d={crown(200, 112, 74)} fill={c.g("gold")} stroke="#fbe3b8" strokeWidth={1} />
       <circle cx={200} cy={56} r={4} fill="#fff" />
       <circle cx={200} cy={170} r={38} fill="#060606" stroke={c.g("gold")} strokeWidth={2} />
       <path d="M108,340 Q116,246 200,236 Q284,246 292,340 Z" fill="#060606" stroke={c.g("gold")} strokeWidth={2} />
@@ -98,7 +98,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       {ring(6, 200, 200, 80).map(([x, y], i) => (
         <line key={i} x1={200} y1={200} x2={x} y2={y} stroke={c.g("gold")} strokeWidth={8} strokeLinecap="round" />
       ))}
-      <circle cx={200} cy={200} r={24} fill={c.g("gold")} stroke="#fff3c4" />
+      <circle cx={200} cy={200} r={24} fill={c.g("gold")} stroke="#fbe3b8" />
       {ring(6, 200, 200, 186, -Math.PI / 2).map(([x, y], i) => (
         <g key={i} filter={c.g("soft")}>
           <path d={i % 2 ? diamond(x, y, 16) : star(x, y, 11)} fill={c.p.glow} />
@@ -121,7 +121,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       {[0, 1, 2].map((i) => (
         <g key={i}>
           <rect x={84 + i * 82} y={150} width={68} height={110} rx={10} fill="#f6efd9" />
-          <text x={118 + i * 82} y={228} textAnchor="middle" fontFamily="Cinzel, serif" fontWeight={700} fontSize={70} fill="#d71920" stroke="#8b6914" strokeWidth={2}>
+          <text x={118 + i * 82} y={228} textAnchor="middle" fontFamily="Outfit Variable, sans-serif" fontWeight={700} fontSize={70} fill="#d71920" stroke="#8a5a1f" strokeWidth={2}>
             7
           </text>
         </g>
@@ -129,7 +129,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <rect x={70} y={202} width={260} height={3} fill="#d71920" opacity={0.6} />
       {[[90, 330], [140, 352], [255, 340], [310, 360], [200, 365]].map(([x, y], i) => (
         <g key={i}>
-          <ellipse cx={x} cy={y} rx={16} ry={6} fill="#8b6914" />
+          <ellipse cx={x} cy={y} rx={16} ry={6} fill="#8a5a1f" />
           <ellipse cx={x} cy={y - 3} rx={16} ry={6} fill={c.g("gold")} />
         </g>
       ))}
@@ -146,7 +146,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <rect x={-200} y={234} width={800} height={200} fill="#070303" />
       <path d="M194,236 L206,236 L340,410 L60,410 Z" fill="#181212" />
       <path d="M194,236 L60,410 M206,236 L340,410" stroke={c.g("gold")} strokeWidth={3} filter={c.g("soft")} />
-      <path d="M194,236 L60,410 M206,236 L340,410" stroke="#fff3c4" strokeWidth={1.2} />
+      <path d="M194,236 L60,410 M206,236 L340,410" stroke="#fbe3b8" strokeWidth={1.2} />
       {[244, 256, 272, 294, 324, 364].map((y, i) => {
         const w = 1 + i * 1.6;
         const h = 4 + i * 4.5;
@@ -177,7 +177,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <circle cx={200} cy={560} r={300} fill="#120604" stroke={c.p.accent} strokeWidth={2} />
       <g stroke={c.p.glow} fill="none" strokeLinecap="round">
         <path d="M200,262 L190,300 L215,330 L200,380 L220,420" strokeWidth={4} filter={c.g("soft")} />
-        <path d="M200,262 L190,300 L215,330 L200,380 L220,420" strokeWidth={1.5} stroke="#fff3c4" />
+        <path d="M200,262 L190,300 L215,330 L200,380 L220,420" strokeWidth={1.5} stroke="#fbe3b8" />
         <path d="M120,276 L140,310 L120,345 L150,400" strokeWidth={3} filter={c.g("soft")} />
         <path d="M290,278 L270,315 L300,350 L280,400" strokeWidth={3} filter={c.g("soft")} />
         <path d="M60,300 L80,330 L70,370" strokeWidth={2} opacity={0.7} />
@@ -225,7 +225,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
           <rect x={x - 6} y={70} width={48} height={14} fill={c.g("gold")} />
           <rect x={x} y={84} width={36} height={256} fill={c.g("goldH")} opacity={0.85} />
           {[8, 18, 28].map((dx) => (
-            <line key={dx} x1={x + dx} y1={88} x2={x + dx} y2={336} stroke="#8b6914" strokeWidth={2} />
+            <line key={dx} x1={x + dx} y1={88} x2={x + dx} y2={336} stroke="#8a5a1f" strokeWidth={2} />
           ))}
           <rect x={x - 6} y={338} width={48} height={14} fill={c.g("gold")} />
         </g>
@@ -233,11 +233,11 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <path d="M120,300 Q126,228 200,220 Q274,228 280,300 Z" fill={c.g("gold")} />
       <rect x={186} y={200} width={28} height={30} fill={c.g("gold")} />
       <ellipse cx={200} cy={168} rx={40} ry={46} fill={c.g("gold")} />
-      <path d="M168,150 Q200,112 232,150" fill="none" stroke="#fff3c4" strokeWidth={2} opacity={0.7} />
+      <path d="M168,150 Q200,112 232,150" fill="none" stroke="#fbe3b8" strokeWidth={2} opacity={0.7} />
       {Array.from({ length: 7 }, (_, i) => (
         <g key={i}>
-          <ellipse cx={156 + i * 2} cy={190 - i * 12} rx={9} ry={4} fill="#8b6914" transform={`rotate(${-50 + i * 8} ${156 + i * 2} ${190 - i * 12})`} />
-          <ellipse cx={244 - i * 2} cy={190 - i * 12} rx={9} ry={4} fill="#8b6914" transform={`rotate(${50 - i * 8} ${244 - i * 2} ${190 - i * 12})`} />
+          <ellipse cx={156 + i * 2} cy={190 - i * 12} rx={9} ry={4} fill="#8a5a1f" transform={`rotate(${-50 + i * 8} ${156 + i * 2} ${190 - i * 12})`} />
+          <ellipse cx={244 - i * 2} cy={190 - i * 12} rx={9} ry={4} fill="#8a5a1f" transform={`rotate(${50 - i * 8} ${244 - i * 2} ${190 - i * 12})`} />
         </g>
       ))}
       <rect x={130} y={300} width={140} height={20} fill={c.g("gold")} />
@@ -267,10 +267,10 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
     <>
       <circle cx={200} cy={210} r={160} fill={c.p.accent} opacity={0.2} filter={c.g("blur")} />
       {[
-        [40, 60, 120, "#f5d76e"],
+        [40, 60, 120, "#f2c27a"],
         [250, 40, 110, "#00c853"],
         [70, 112, 90, "#ffffff"],
-        [262, 98, 96, "#f5d76e"],
+        [262, 98, 96, "#f2c27a"],
         [150, 20, 100, "#ffffff"],
       ].map(([x, y, w, col], i) => (
         <g key={i} opacity={0.92 - i * 0.08}>
@@ -334,7 +334,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
         return (
           <g key={i}>
             <path d={`M${x},${y} L${x + 120},${y} L${x + 120},${y + 26} L${x},${y + 26} Z`} fill="#0d0b08" stroke={c.g("gold")} strokeWidth={1.5} />
-            <line x1={x} y1={y} x2={x + 120} y2={y} stroke="#fff3c4" strokeWidth={2} opacity={0.5 + i * 0.06} />
+            <line x1={x} y1={y} x2={x + 120} y2={y} stroke="#fbe3b8" strokeWidth={2} opacity={0.5 + i * 0.06} />
           </g>
         );
       })}
@@ -395,7 +395,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
             const cy = 78 + k * 60 + ((i * 23) % 40);
             const kind = (k + i) % 3;
             return kind === 0 ? (
-              <path key={k} d={star(cx, cy, 16)} fill="#d4af37" opacity={k === 2 ? 1 : 0.45} />
+              <path key={k} d={star(cx, cy, 16)} fill="#d9a14e" opacity={k === 2 ? 1 : 0.45} />
             ) : kind === 1 ? (
               <path key={k} d={diamond(cx, cy, 24)} fill={c.p.accent} opacity={k === 2 ? 1 : 0.45} />
             ) : (
@@ -415,14 +415,14 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
         <path key={i} d="M200,230 L194,0 L206,0 Z" fill={c.p.glow} opacity={0.12} transform={`rotate(${-66 + i * 12} 200 230)`} />
       ))}
       <circle cx={200} cy={220} r={110} fill={c.p.glow} opacity={0.4} filter={c.g("blur")} />
-      <path d="M200,250 Q140,220 60,236 L60,330 Q140,314 200,344 Z" fill={c.g("page")} stroke="#8b6914" strokeWidth={2} />
-      <path d="M200,250 Q260,220 340,236 L340,330 Q260,314 200,344 Z" fill={c.g("page")} stroke="#8b6914" strokeWidth={2} />
+      <path d="M200,250 Q140,220 60,236 L60,330 Q140,314 200,344 Z" fill={c.g("page")} stroke="#8a5a1f" strokeWidth={2} />
+      <path d="M200,250 Q260,220 340,236 L340,330 Q260,314 200,344 Z" fill={c.g("page")} stroke="#8a5a1f" strokeWidth={2} />
       <path d="M200,250 Q250,170 300,150 Q262,214 200,250" fill="#f3ead2" opacity={0.85} />
       <path d="M200,250 Q240,150 268,120 Q240,200 200,250" fill="#f3ead2" opacity={0.6} />
       {Array.from({ length: 5 }, (_, i) => (
         <g key={i}>
-          <line x1={80} y1={260 + i * 13} x2={180} y2={270 + i * 13} stroke="#8b6914" strokeWidth={1.5} opacity={0.4} />
-          <line x1={220} y1={270 + i * 13} x2={320} y2={260 + i * 13} stroke="#8b6914" strokeWidth={1.5} opacity={0.4} />
+          <line x1={80} y1={260 + i * 13} x2={180} y2={270 + i * 13} stroke="#8a5a1f" strokeWidth={1.5} opacity={0.4} />
+          <line x1={220} y1={270 + i * 13} x2={320} y2={260 + i * 13} stroke="#8a5a1f" strokeWidth={1.5} opacity={0.4} />
         </g>
       ))}
       <Sparkles c={c} n={10} area={[100, 60, 300, 220]} />
@@ -449,16 +449,16 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
   map: (c) => (
     <>
       <g transform="rotate(-6 200 200)">
-        <path d="M60,90 L120,80 L180,94 L250,78 L340,92 L346,170 L336,250 L344,320 L280,330 L210,318 L140,332 L64,320 L72,240 L58,170 Z" fill={c.g("parchment")} stroke="#8b6914" strokeWidth={2} />
+        <path d="M60,90 L120,80 L180,94 L250,78 L340,92 L346,170 L336,250 L344,320 L280,330 L210,318 L140,332 L64,320 L72,240 L58,170 Z" fill={c.g("parchment")} stroke="#8a5a1f" strokeWidth={2} />
         <path d="M100,280 Q140,200 190,240 Q240,280 250,190 Q258,140 300,130" fill="none" stroke="#7a1c10" strokeWidth={3.5} strokeDasharray="10 8" strokeLinecap="round" />
         <path d="M288,118 L312,142 M312,118 L288,142" stroke="#d71920" strokeWidth={6} strokeLinecap="round" />
         <circle cx={100} cy={282} r={6} fill="#7a1c10" />
         <g transform="translate(110 140)">
-          <circle r={26} fill="none" stroke="#8b6914" strokeWidth={2} />
-          <path d={star(0, 0, 24, 4, 0.25)} fill="#8b6914" />
+          <circle r={26} fill="none" stroke="#8a5a1f" strokeWidth={2} />
+          <path d={star(0, 0, 24, 4, 0.25)} fill="#8a5a1f" />
         </g>
-        <path d="M200,140 q20,-14 40,0 q-20,14 -40,0" fill="none" stroke="#8b6914" strokeWidth={1.5} opacity={0.6} />
-        <path d="M150,300 q20,-14 40,0" fill="none" stroke="#8b6914" strokeWidth={1.5} opacity={0.6} />
+        <path d="M200,140 q20,-14 40,0 q-20,14 -40,0" fill="none" stroke="#8a5a1f" strokeWidth={1.5} opacity={0.6} />
+        <path d="M150,300 q20,-14 40,0" fill="none" stroke="#8a5a1f" strokeWidth={1.5} opacity={0.6} />
       </g>
       <g transform="translate(276 288)">
         <rect x={0} y={20} width={70} height={44} rx={4} fill="#5a3410" stroke={c.g("gold")} strokeWidth={3} />
@@ -499,12 +499,12 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
         <path d="M196,262 L200,140 L204,262 Z" fill={c.g("gold")} />
         <path d="M200,140 L320,256" stroke="none" />
       </g>
-      <line x1={200} y1={260} x2={322} y2={236} stroke="#fff3c4" strokeWidth={4} strokeLinecap="round" />
-      <circle cx={200} cy={260} r={18} fill={c.g("gold")} stroke="#fff3c4" strokeWidth={2} />
-      <text x={336} y={300} textAnchor="middle" fontFamily="Cinzel, serif" fontWeight={700} fontSize={22} fill={c.p.glow}>
+      <line x1={200} y1={260} x2={322} y2={236} stroke="#fbe3b8" strokeWidth={4} strokeLinecap="round" />
+      <circle cx={200} cy={260} r={18} fill={c.g("gold")} stroke="#fbe3b8" strokeWidth={2} />
+      <text x={336} y={300} textAnchor="middle" fontFamily="Outfit Variable, sans-serif" fontWeight={700} fontSize={22} fill={c.p.glow}>
         MAX
       </text>
-      <text x={64} y={300} textAnchor="middle" fontFamily="Cinzel, serif" fontSize={16} fill="#fff" opacity={0.5}>
+      <text x={64} y={300} textAnchor="middle" fontFamily="Outfit Variable, sans-serif" fontSize={16} fill="#fff" opacity={0.5}>
         0
       </text>
     </>
@@ -516,10 +516,10 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <path d="M200,60 A140,140 0 1 1 72,140" fill="none" stroke={c.g("gold")} strokeWidth={10} strokeLinecap="round" />
       <path d="M52,120 L82,118 L74,152 Z" fill={c.g("gold")} />
       <path d="M200,90 A110,110 0 0 1 300,150" fill="none" stroke={c.p.glow} strokeWidth={3} opacity={0.5} strokeLinecap="round" />
-      <circle cx={200} cy={200} r={84} fill="#8b6914" />
-      <circle cx={200} cy={194} r={84} fill={c.g("gold")} stroke="#fff3c4" strokeWidth={2} />
-      <circle cx={200} cy={194} r={64} fill="none" stroke="#8b6914" strokeWidth={3} />
-      <path d={star(200, 194, 40)} fill="#8b6914" opacity={0.8} />
+      <circle cx={200} cy={200} r={84} fill="#8a5a1f" />
+      <circle cx={200} cy={194} r={84} fill={c.g("gold")} stroke="#fbe3b8" strokeWidth={2} />
+      <circle cx={200} cy={194} r={64} fill="none" stroke="#8a5a1f" strokeWidth={3} />
+      <path d={star(200, 194, 40)} fill="#8a5a1f" opacity={0.8} />
     </>
   ),
 
@@ -534,7 +534,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
       <rect x={190} y={204} width={20} height={44} fill={c.g("gold")} />
       <rect x={160} y={246} width={80} height={16} rx={3} fill={c.g("gold")} />
       <rect x={146} y={262} width={108} height={26} rx={4} fill="#1a1204" stroke={c.g("gold")} strokeWidth={3} />
-      <path d={star(200, 150, 18)} fill="#fff3c4" />
+      <path d={star(200, 150, 18)} fill="#fbe3b8" />
     </>
   ),
 
@@ -579,7 +579,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
         </g>
       ))}
       <g transform="rotate(-16 200 100)">
-        <path d={crown(200, 112, 90)} fill={c.g("gold")} stroke="#fff3c4" />
+        <path d={crown(200, 112, 90)} fill={c.g("gold")} stroke="#fbe3b8" />
         <rect x={155} y={110} width={90} height={12} rx={3} fill={c.g("gold")} />
         {[170, 200, 230].map((x) => (
           <circle key={x} cx={x} cy={116} r={3.5} fill="#d71920" />
@@ -598,7 +598,7 @@ const MOTIFS: Record<ArtKey, (c: Ctx) => ReactNode> = {
         const x = 20 + i * 45;
         const t = x / 400;
         const y = 60 + 4 * t * (1 - t) * 70 * 0.98;
-        const col = ["#d71920", "#00c853", "#f5d76e", "#ff7b54", "#9b5cff"][i % 5];
+        const col = ["#d71920", "#00c853", "#f2c27a", "#ff7b54", "#9b5cff"][i % 5];
         return (
           <g key={i}>
             <path d={`M${x - 16},${y} L${x + 16},${y} L${x + 16},${y + 34} L${x + 8},${y + 28} L${x},${y + 34} L${x - 8},${y + 28} L${x - 16},${y + 34} Z`} fill={col} opacity={0.92} />
@@ -653,16 +653,16 @@ export const PosterArt = memo(function PosterArt({ art, palette: p, variant = "p
           <stop offset="1" stopColor={p.bottom} />
         </linearGradient>
         <linearGradient id={id("gold")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff3c4" />
-          <stop offset=".3" stopColor="#f5d76e" />
-          <stop offset=".65" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#8b6914" />
+          <stop offset="0" stopColor="#fbe3b8" />
+          <stop offset=".3" stopColor="#f2c27a" />
+          <stop offset=".65" stopColor="#d9a14e" />
+          <stop offset="1" stopColor="#8a5a1f" />
         </linearGradient>
         <linearGradient id={id("goldH")} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8b6914" />
-          <stop offset=".35" stopColor="#f5d76e" />
-          <stop offset=".6" stopColor="#d4af37" />
-          <stop offset="1" stopColor="#8b6914" />
+          <stop offset="0" stopColor="#8a5a1f" />
+          <stop offset=".35" stopColor="#f2c27a" />
+          <stop offset=".6" stopColor="#d9a14e" />
+          <stop offset="1" stopColor="#8a5a1f" />
         </linearGradient>
         <linearGradient id={id("steel")} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#5d6670" />
@@ -676,7 +676,7 @@ export const PosterArt = memo(function PosterArt({ art, palette: p, variant = "p
         </linearGradient>
         <radialGradient id={id("core")}>
           <stop offset="0" stopColor="#ffffff" />
-          <stop offset=".35" stopColor="#fff3c4" />
+          <stop offset=".35" stopColor="#fbe3b8" />
           <stop offset=".75" stopColor={p.glow} />
           <stop offset="1" stopColor={p.accent} stopOpacity=".2" />
         </radialGradient>
@@ -708,7 +708,7 @@ export const PosterArt = memo(function PosterArt({ art, palette: p, variant = "p
         </linearGradient>
         <linearGradient id={id("meter")} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#00c853" />
-          <stop offset=".6" stopColor="#f5d76e" />
+          <stop offset=".6" stopColor="#f2c27a" />
           <stop offset="1" stopColor="#d71920" />
         </linearGradient>
         <linearGradient id={id("trail")} x1="1" y1="0" x2="0" y2="1">
@@ -730,7 +730,7 @@ export const PosterArt = memo(function PosterArt({ art, palette: p, variant = "p
       <rect width={W} height={H} fill={g("bg")} />
       <g transform={`translate(${tx} ${ty}) scale(${scale})`}>{motif}</g>
       {dust.map((d, i) => (
-        <circle key={i} cx={d.x} cy={d.y} r={d.s} fill="#f5d76e" opacity={d.o} />
+        <circle key={i} cx={d.x} cy={d.y} r={d.s} fill="#f2c27a" opacity={d.o} />
       ))}
       {!bare && <rect width={W} height={H} fill={g("vig")} />}
     </svg>

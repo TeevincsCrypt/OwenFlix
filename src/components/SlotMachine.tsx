@@ -14,10 +14,10 @@ interface Sym {
 }
 
 const SYMBOLS: Sym[] = [
-  { id: "crown", label: "Crown", Icon: Crown, color: "#F5D76E", message: "Three crowns: royalty, as always." },
+  { id: "crown", label: "Crown", Icon: Crown, color: "#f2c27a", message: "Three crowns: royalty, as always." },
   { id: "diamond", label: "Diamond", Icon: Gem, color: "#9fe8ff", message: "Three diamonds: brilliant times ahead." },
-  { id: "star", label: "Star", Icon: Star, color: "#FFF3C4", message: "Three stars: main character energy, permanently unlocked." },
-  { id: "trophy", label: "Golden Trophy", Icon: Trophy, color: "#D4AF37", message: "Three trophies: champion of the stream." },
+  { id: "star", label: "Star", Icon: Star, color: "#fbe3b8", message: "Three stars: main character energy, permanently unlocked." },
+  { id: "trophy", label: "Golden Trophy", Icon: Trophy, color: "#d9a14e", message: "Three trophies: champion of the stream." },
   { id: "coins", label: "Golden Coins", Icon: Coins, color: "#ffcf5c", message: "Three coin stacks: good fortune, stacked high." },
   { id: "fireworks", label: "Fireworks", Icon: PartyPopper, color: "#5cffb0", message: "Three fireworks: the whole chat lights up." },
 ];
@@ -143,7 +143,7 @@ export default function SlotMachine() {
 
   return (
     <section id="slot" className="section overflow-hidden" aria-labelledby="slot-title">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(215,25,32,.14),transparent_70%),radial-gradient(40%_40%_at_50%_50%,rgba(212,175,55,.12),transparent)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_45%,rgba(215,25,32,.14),transparent_70%),radial-gradient(40%_40%_at_50%_50%,rgba(217,161,78,.12),transparent)]" />
       <Particles density={40} />
       <div className="container-x relative">
         <SectionHeading id="slot-title" align="center" kicker="The Golden Machine" title={<>One machine. <span className="text-gold">Every spin wins.</span></>} sub="A non-gambling tribute. No deposits, no wagers, no real-money prizes. Just good wishes." />
@@ -151,12 +151,12 @@ export default function SlotMachine() {
         <div className="mx-auto max-w-3xl">
           <div className="relative flex items-stretch gap-3 sm:gap-5">
             {/* Cabinet */}
-            <div className="relative flex-1 rounded-[2rem] bg-gradient-to-b from-[#1b1609] via-[#0b0a07] to-[#14110a] p-3 shadow-[0_50px_120px_-40px_rgba(212,175,55,.55)] gold-frame sm:p-6">
+            <div className="relative flex-1 rounded-[2rem] bg-gradient-to-b from-[#1b1609] via-[#0b0a07] to-[#14110a] p-3 shadow-[0_50px_120px_-40px_rgba(217,161,78,.55)] gold-frame sm:p-6">
               {/* Marquee */}
               <div className="relative mb-4 rounded-2xl border border-gold/40 bg-black/70 px-4 py-3 text-center sm:mb-6 sm:py-4">
                 <div className="absolute inset-x-3 -top-1.5 flex justify-between" aria-hidden>
                   {Array.from({ length: 16 }, (_, i) => (
-                    <span key={i} className="size-2 animate-chase rounded-full bg-gold-bright shadow-[0_0_8px_#f5d76e]" style={{ animationDelay: `${(i % 2) * 0.6}s` }} />
+                    <span key={i} className="size-2 animate-chase rounded-full bg-gold-bright shadow-[0_0_8px_#f2c27a]" style={{ animationDelay: `${(i % 2) * 0.6}s` }} />
                   ))}
                 </div>
                 <p className="font-display text-[0.6rem] tracking-[0.5em] text-white/60">OWENSLOTS PRESENTS</p>
@@ -171,13 +171,13 @@ export default function SlotMachine() {
                   ))}
                 </div>
                 {/* Payline */}
-                <div className={`pointer-events-none absolute inset-x-1 top-1/2 h-[calc(var(--cell)+6px)] -translate-y-1/2 rounded-xl border-2 transition ${result != null ? "border-gold-bright shadow-[0_0_30px_rgba(245,215,110,.9),inset_0_0_30px_rgba(245,215,110,.4)]" : "border-ruby/60"}`} />
+                <div className={`pointer-events-none absolute inset-x-1 top-1/2 h-[calc(var(--cell)+6px)] -translate-y-1/2 rounded-xl border-2 transition ${result != null ? "border-gold-bright shadow-[0_0_30px_rgba(242,194,122,.9),inset_0_0_30px_rgba(242,194,122,.4)]" : "border-ruby/60"}`} />
                 <span className="absolute -left-1 top-1/2 -translate-y-1/2 border-y-[8px] border-l-[10px] border-y-transparent border-l-ruby" aria-hidden />
                 <span className="absolute -right-1 top-1/2 -translate-y-1/2 border-y-[8px] border-r-[10px] border-y-transparent border-r-ruby" aria-hidden />
 
                 <AnimatePresence>
                   {flash > 0 && result != null && (
-                    <motion.div key={flash} className="pointer-events-none absolute inset-0 rounded-2xl" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.9, 0] }} transition={{ duration: 1.2 }} style={{ background: "radial-gradient(circle, rgba(255,243,196,.95), rgba(245,215,110,.5) 40%, transparent 70%)" }} />
+                    <motion.div key={flash} className="pointer-events-none absolute inset-0 rounded-2xl" initial={{ opacity: 0 }} animate={{ opacity: [0, 0.9, 0] }} transition={{ duration: 1.2 }} style={{ background: "radial-gradient(circle, rgba(251,227,184,.95), rgba(242,194,122,.5) 40%, transparent 70%)" }} />
                   )}
                 </AnimatePresence>
               </div>
@@ -187,7 +187,7 @@ export default function SlotMachine() {
                 <AnimatePresence mode="wait">
                   {sym ? (
                     <motion.div key={`r${spinId}`} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 14 }}>
-                      <p className="font-display text-4xl font-black tracking-[0.12em] text-gold drop-shadow-[0_0_25px_rgba(245,215,110,.6)] sm:text-6xl">JACKPOT!</p>
+                      <p className="font-display text-4xl font-black tracking-[0.12em] text-gold drop-shadow-[0_0_25px_rgba(242,194,122,.6)] sm:text-6xl">JACKPOT!</p>
                       <p className="mt-1 font-display text-lg font-bold tracking-[0.14em] text-white sm:text-2xl">THIS ONE&rsquo;S FOR YOU, OWEN!</p>
                       <p className="mt-2 font-serif text-base italic text-white/70">{sym.message}</p>
                     </motion.div>

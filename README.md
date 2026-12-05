@@ -6,7 +6,7 @@ A tribute experience made for Owen: a streaming-platform-style website with a lu
 
 **This is not a gambling website.** Nothing accepts deposits, wagers or real money. Every slot-machine spin lands on a message for Owen.
 
-Built with React, Vite, TypeScript, Tailwind CSS, Framer Motion and Lucide icons. All artwork is original and drawn in code (SVG), and all sound is generated live with the Web Audio API, so there are no copyrighted assets.
+Built with React, Vite, TypeScript, Tailwind CSS, Framer Motion, Lucide icons and the Outfit typeface. All artwork is original and drawn in code (SVG), and all sound is generated live with the Web Audio API, so there are no copyrighted assets.
 
 ---
 
@@ -28,9 +28,10 @@ The build in `dist/` is a static site. Upload that folder to Netlify, Vercel, Cl
 | Section | What it does |
 |---|---|
 | **Cinematic intro** | Loading bar, golden light, particles, staged title reveal, sound cues, optional lounge music, *Skip intro* |
-| **Hero** | *The Owen Slots Experience* with Owen's portrait, parallax marble, ghost slot reels, *Play the trailer* and *Explore the archives* |
+| **App shell** | Streaming-app layout: icon side rail (desktop), top tabs, search, notifications, profile menu, and a bottom tab bar on phones |
+| **Featured carousel** | Full-width hero that rotates through Originals, with *Watch Now*, *+ My List* and arrows |
+| **Poster rows** | *Popular Originals*, *My List* (appears once you save something) and *Based on Real Clips* |
 | **Trailer** | A built-in 40-second animated trailer (9 scenes with sound). Can be swapped for a real video |
-| **OwenSlots Originals** | 10 personalised "productions", each with its own original poster and a detail view. Ones based on real clips link to the source |
 | **Legendary Moments Archive** | The real clip titles, filterable by *Big Moments / Close Calls / Classic Sessions / The Funny Moments / The Unexpected* |
 | **Previously on OwenSlots…** | Documentary timeline with a scroll-drawn gold line, expandable entries and clip links |
 | **Bonus Hunt Room** | Six tilting cinematic cards and an animated (fictional) hunt journey |
@@ -69,6 +70,9 @@ The clip **titles** come from the channel's publicly indexed archive. When this 
 - Dates are the **month-level reference points** supplied with the brief (e.g. "May 2025"). Three clips have no date yet.
 - Every clip without its own link points to the public clip archive: <https://streamscharts.com/channels/owenslots/clips?platform=kick>
 - To finish an entry, open the clip, copy its link into `url`, and fill in `date` and `duration`. Optionally add `embedUrl` (only if the platform allows embedding) and a `thumbnail` image in `public/images/`.
+
+### Use real poster and backdrop images
+The posters and the featured carousel use original drawn artwork. To use real images instead (only ones you have permission to use), put them in `public/images/` and set `poster` (portrait, about 4:5) or `backdrop` (wide, about 16:9) on an Original in `src/data/movies.ts`, e.g. `backdrop: "images/slot-king-wide.jpg"`. The carousel order is set at the top of `src/components/Hero.tsx`.
 
 ### Use a real trailer video
 Put a video at `public/videos/trailer.mp4` and set `trailerVideo: "videos/trailer.mp4"` in `src/config.ts`.

@@ -65,7 +65,7 @@ export default function VideoArchive() {
 
   return (
     <section id="archives" className="section overflow-hidden" aria-labelledby="archives-title">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_50%_0%,rgba(212,175,55,.12),transparent)]" />
+      <div className="absolute inset-0 -z-10 bg-[radial-gradient(60%_40%_at_50%_0%,rgba(217,161,78,.12),transparent)]" />
       <div className="container-x">
         <SectionHeading id="archives-title" kicker="The Legendary Moments Archive" title={<>Real moments. <span className="text-gold">Real archive.</span></>} sub="Clip titles from the channel's publicly indexed archive. Every card links back to the source." />
 

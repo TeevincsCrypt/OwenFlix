@@ -24,15 +24,15 @@ function GoldenTicket() {
   return (
     <>
       <button onClick={find} aria-label="A golden ticket" title="Hmm, what's this?" className={`group absolute -bottom-3 right-6 z-10 rotate-[-12deg] transition duration-500 hover:rotate-0 hover:scale-125 sm:right-16 ${foundTicket ? "opacity-70" : "opacity-30 hover:opacity-100"}`}>
-        <span className="flex items-center gap-1.5 rounded-md border border-gold-bright/60 bg-gradient-to-r from-gold-deep via-gold-bright to-gold px-2.5 py-1 font-display text-[0.55rem] font-black tracking-[0.25em] text-black shadow-[0_0_20px_rgba(245,215,110,.5)]">
+        <span className="flex items-center gap-1.5 rounded-md border border-gold-bright/60 bg-gradient-to-r from-gold-deep via-gold-bright to-gold px-2.5 py-1 font-display text-[0.55rem] font-black tracking-[0.25em] text-black shadow-[0_0_20px_rgba(242,194,122,.5)]">
           <Ticket className="size-3.5" /> ADMIT ONE
         </span>
       </button>
       <Modal open={open} onClose={() => setOpen(false)} label="Golden ticket">
         <div className="relative overflow-hidden p-8 text-center sm:p-12">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(245,215,110,.3),transparent_60%)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(242,194,122,.3),transparent_60%)]" />
           <div className="relative">
-            <div className="mx-auto w-fit rotate-[-4deg] rounded-xl border-2 border-dashed border-black/40 bg-gradient-to-r from-gold-deep via-gold-bright to-gold px-8 py-5 shadow-[0_20px_60px_-10px_rgba(245,215,110,.7)]">
+            <div className="mx-auto w-fit rotate-[-4deg] rounded-xl border-2 border-dashed border-black/40 bg-gradient-to-r from-gold-deep via-gold-bright to-gold px-8 py-5 shadow-[0_20px_60px_-10px_rgba(242,194,122,.7)]">
               <p className="font-display text-[0.6rem] font-bold tracking-[0.5em] text-black/70">OWENSLOTS ORIGINALS</p>
               <p className="font-display text-3xl font-black tracking-[0.15em] text-black">GOLDEN TICKET</p>
               <p className="font-display text-[0.6rem] font-bold tracking-[0.5em] text-black/70">ADMIT ONE · FOREVER</p>

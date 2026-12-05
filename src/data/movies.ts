@@ -15,6 +15,10 @@ export interface Movie {
   palette: Palette;
   clipId?: string;
   badge?: string;
+  /** Optional poster image in public/images (one you have permission to use). Falls back to the drawn artwork. */
+  poster?: string;
+  /** Optional wide image for the featured carousel, e.g. "images/backdrop-slot-king.jpg". Falls back to the drawn artwork. */
+  backdrop?: string;
 }
 
 export const MOVIES: Movie[] = [
