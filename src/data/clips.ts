@@ -57,7 +57,7 @@ export const CLIPS: Clip[] = [
     categories: ["big-moments"],
     art: "highway",
     palette: PALETTES.inferno,
-    note: "The archived max-win clip that inspired the Original “Highway to Hell”.",
+    note: "An archived max-win clip.",
   },
   {
     id: "apocalypse",
@@ -70,7 +70,7 @@ export const CLIPS: Clip[] = [
     categories: ["big-moments"],
     art: "apocalypse",
     palette: PALETTES.ember,
-    note: "An archived max-win moment and the spark behind “Apocalypse: The Max Win”.",
+    note: "An archived max-win moment.",
   },
   {
     id: "beheaded",
@@ -96,7 +96,7 @@ export const CLIPS: Clip[] = [
     categories: ["big-moments", "the-unexpected"],
     art: "portal",
     palette: PALETTES.violet,
-    note: "The archived clip behind the Original “Fire Portals”.",
+    note: "One of the April 2025 clips in the archive.",
   },
   {
     id: "pray-for-three",
@@ -109,7 +109,7 @@ export const CLIPS: Clip[] = [
     categories: ["big-moments", "the-unexpected"],
     art: "three",
     palette: PALETTES.royal,
-    note: "The archived max-win clip that inspired “Pray for Three”.",
+    note: "An archived max-win clip.",
   },
   {
     id: "midas",
@@ -122,7 +122,7 @@ export const CLIPS: Clip[] = [
     categories: ["classic-sessions"],
     art: "midas",
     palette: PALETTES.gold,
-    note: "The archived clip behind the Original “Midas Touch”.",
+    note: "One of the April 2025 clips in the archive.",
   },
   {
     id: "owen-hits-big-again",

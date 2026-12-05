@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { Bookmark, Clapperboard, Compass } from "lucide-react";
+import { Bookmark, Clapperboard, Dices } from "lucide-react";
 import Hero from "../components/Hero";
-import MovieCarousel, { isPost, useSaved } from "../components/MovieCarousel";
-import MovieCard from "../components/MovieCard";
+import HomeRows, { useSaved } from "../components/Rows";
 import { ClipTile, CommunityTile } from "../components/Posts";
 import VideoArchive from "../components/VideoArchive";
 import Timeline from "../components/Timeline";
@@ -16,7 +15,6 @@ import GiftVault from "../components/GiftVault";
 import ComingSoon from "../components/ComingSoon";
 import PhotoWall from "../components/PhotoWall";
 import { SafeSection } from "../components/ui";
-import { MOVIES } from "../data/movies";
 import { X_POSTS } from "../data/posts";
 import { COMMUNITY } from "../data/community";
 import { useApp } from "../lib/app";
@@ -71,7 +69,7 @@ export function HomePage() {
         <Hero />
       </SafeSection>
       <SafeSection name="rows">
-        <MovieCarousel />
+        <HomeRows />
       </SafeSection>
     </>
   );
@@ -92,26 +90,6 @@ export function ClipsPage() {
       </Grid>
       <SafeSection name="archive">
         <VideoArchive />
-      </SafeSection>
-    </Page>
-  );
-}
-
-export function OriginalsPage() {
-  const { openMovie } = useApp();
-  const { play } = useSound();
-  return (
-    <Page>
-      <PageHeader kicker="Now streaming" title="OwenSlots Originals" sub="Ten tribute productions inspired by the stream, the archive and the community. Not real films." />
-      <Grid id="originals" label="OwenSlots Originals">
-        {MOVIES.map((m) => (
-          <div role="listitem" key={m.id}>
-            <MovieCard movie={m} onOpen={() => (play("click"), openMovie(m.id))} />
-          </div>
-        ))}
-      </Grid>
-      <SafeSection name="Coming Soon">
-        <ComingSoon />
       </SafeSection>
     </Page>
   );
@@ -195,6 +173,9 @@ export function VipPage() {
       <SafeSection name="gift vault">
         <GiftVault />
       </SafeSection>
+      <SafeSection name="Coming Soon">
+        <ComingSoon />
+      </SafeSection>
       <SafeSection name="photo wall">
         <PhotoWall />
       </SafeSection>
@@ -203,17 +184,17 @@ export function VipPage() {
 }
 
 export function MyListPage() {
-  const { myList, openMovie, openPost } = useApp();
+  const { myList, openPost } = useApp();
   const { play } = useSound();
   const saved = useSaved(myList);
   return (
     <Page>
-      <PageHeader kicker="Saved" title="My List" sub={saved.length ? `${saved.length} saved. Tap + on any featured clip or Original to add more.` : undefined} />
+      <PageHeader kicker="Saved" title="My List" sub={saved.length ? `${saved.length} saved. Press + on a featured clip to add more.` : undefined} />
       {saved.length ? (
         <Grid id="my-list" label="My List">
           {saved.map((x) => (
-            <div role="listitem" key={isPost(x) ? `x${x.id}` : x.id}>
-              {isPost(x) ? <ClipTile post={x} onOpen={() => (play("click"), openPost(x.id))} /> : <MovieCard movie={x} onOpen={() => (play("click"), openMovie(x.id))} />}
+            <div role="listitem" key={x.id}>
+              <ClipTile post={x} onOpen={() => (play("click"), openPost(x.id))} />
             </div>
           ))}
         </Grid>
@@ -222,13 +203,13 @@ export function MyListPage() {
           <div className="mx-auto max-w-md rounded-2xl border border-white/[0.07] bg-white/[0.02] p-8 text-center">
             <Bookmark className="mx-auto size-8 text-gold" strokeWidth={1.6} />
             <p className="mt-4 text-lg font-medium text-white">Nothing saved yet</p>
-            <p className="mt-2 text-sm text-white/55">Press + on a featured clip or Original and it will wait for you here.</p>
+            <p className="mt-2 text-sm text-white/55">Press + on a clip in the featured carousel and it will wait for you here.</p>
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Link to="/clips" className="btn-gold">
                 <Clapperboard className="size-4" /> Browse clips
               </Link>
-              <Link to="/originals" className="btn-ghost">
-                <Compass className="size-4" /> Originals
+              <Link to="/specials" className="btn-ghost">
+                <Dices className="size-4" /> Specials
               </Link>
             </div>
           </div>

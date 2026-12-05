@@ -3,12 +3,11 @@ import { motion } from "framer-motion";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { usePath, useScrollOnNavigate } from "../lib/router";
-import { ClipsPage, GiveawaysPage, HallOfFamePage, HomePage, MyListPage, NotFoundPage, OriginalsPage, SpecialsPage, TimelinePage, VipPage } from "./Pages";
+import { ClipsPage, GiveawaysPage, HallOfFamePage, HomePage, MyListPage, NotFoundPage, SpecialsPage, TimelinePage, VipPage } from "./Pages";
 
 const ROUTES: Record<string, ComponentType> = {
   "/": HomePage,
   "/clips": ClipsPage,
-  "/originals": OriginalsPage,
   "/giveaways": GiveawaysPage,
   "/timeline": TimelinePage,
   "/specials": SpecialsPage,

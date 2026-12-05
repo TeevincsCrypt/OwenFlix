@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  OWENSLOTS ORIGINALS: MAIN SETTINGS
+ *  OWENFLIX: MAIN SETTINGS
  *  Everything personal about the site lives here. Edit freely.
  * ============================================================
  */

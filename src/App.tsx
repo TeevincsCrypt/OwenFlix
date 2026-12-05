@@ -7,7 +7,6 @@ import Home from "./pages/Home";
 import Trailer from "./components/Trailer";
 import Finale from "./components/Finale";
 import { ClipModal } from "./components/VideoArchive";
-import { MovieModal } from "./components/MovieCarousel";
 import Search from "./components/Search";
 import { PostModal } from "./components/Posts";
 
@@ -32,7 +31,6 @@ export default function App() {
   const [trailer, setTrailer] = useState(false);
   const [finale, setFinale] = useState(false);
   const [clipId, setClipId] = useState<string | null>(null);
-  const [movieId, setMovieId] = useState<string | null>(null);
   const [postId, setPostId] = useState<string | null>(null);
   const [search, setSearch] = useState(false);
   const [foundTicket, setFoundTicketState] = useState(() => store.get("golden-ticket", false));
@@ -64,10 +62,8 @@ export default function App() {
       openTrailer: () => setTrailer(true),
       openFinale: () => setFinale(true),
       openClip: (id: string) => {
-        setMovieId(null);
         setClipId(id);
       },
-      openMovie: (id: string) => setMovieId(id),
       openPost: (id: string) => setPostId(id),
       openSearch: () => setSearch(true),
       replayIntro,
@@ -91,7 +87,6 @@ export default function App() {
         <Search open={search} onClose={() => setSearch(false)} />
         <Trailer open={trailer} onClose={() => setTrailer(false)} />
         <PostModal id={postId} onClose={() => setPostId(null)} />
-        <MovieModal id={movieId} onClose={() => setMovieId(null)} />
         <ClipModal id={clipId} onClose={() => setClipId(null)} />
         <AnimatePresence>{finale && <Finale onClose={() => setFinale(false)} onReplay={replayIntro} />}</AnimatePresence>
       </AppContext.Provider>

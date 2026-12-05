@@ -4,7 +4,7 @@ import { Crown, Gem, Send, ShieldCheck, Star, Sword } from "lucide-react";
 import { PosterArt } from "./PosterArt";
 import { Disclaimer, SectionHeading } from "./ui";
 import { CHAT_SEED, type ChatSeed } from "../data/messages";
-import { MOVIES } from "../data/movies";
+import { CLIPS } from "../data/clips";
 import { messageStore, type WallMessage } from "../lib/messageStore";
 import { useSound } from "../lib/sound";
 import { goldBurst } from "../lib/celebrate";
@@ -66,7 +66,7 @@ export default function ChatReplay() {
 
   useEffect(() => {
     if (!inView) return;
-    const id = window.setInterval(() => setScene((s) => (s + 1) % MOVIES.length), 5000);
+    const id = window.setInterval(() => setScene((s) => (s + 1) % CLIPS.length), 5000);
     return () => clearInterval(id);
   }, [inView]);
 
@@ -95,7 +95,7 @@ export default function ChatReplay() {
     void goldBurst({ x: 0.75, y: 0.7 });
   };
 
-  const m = MOVIES[scene];
+  const m = CLIPS[scene];
 
   return (
     <section ref={sectionRef} id="chat" className="section" aria-labelledby="chat-title">
@@ -116,7 +116,7 @@ export default function ChatReplay() {
               <span className="rounded bg-black/60 px-2 py-0.5 text-xs text-white/80 backdrop-blur">Tribute Special</span>
             </div>
             <div className="absolute bottom-4 left-4 right-4">
-              <p className="font-display text-xs tracking-[0.3em] text-gold-bright">NOW SHOWING</p>
+              <p className="font-display text-xs tracking-[0.3em] text-gold-bright">FROM THE ARCHIVE</p>
               <p className="font-display text-xl font-bold tracking-wide sm:text-2xl">{m.title}</p>
             </div>
           </div>

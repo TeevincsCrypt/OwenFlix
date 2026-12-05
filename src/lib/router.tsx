@@ -4,7 +4,6 @@ import { useEffect, useSyncExternalStore, type AnchorHTMLAttributes, type MouseE
 export const PAGES = [
   { path: "/", label: "Home", title: "OwenFlix" },
   { path: "/clips", label: "Clips", title: "Clips" },
-  { path: "/originals", label: "Originals", title: "Originals" },
   { path: "/giveaways", label: "Giveaways", title: "Giveaways & Milestones" },
   { path: "/timeline", label: "Timeline", title: "Timeline" },
   { path: "/specials", label: "Specials", title: "Specials" },
@@ -20,8 +19,7 @@ const SECTION_PAGE: Record<string, PagePath> = {
   home: "/",
   latest: "/clips",
   archives: "/clips",
-  originals: "/originals",
-  "coming-soon": "/originals",
+  "coming-soon": "/vip",
   community: "/giveaways",
   history: "/timeline",
   slot: "/specials",
@@ -70,7 +68,7 @@ export function useScrollOnNavigate() {
   const hash = useHash();
   useEffect(() => {
     const page = PAGES.find((p) => p.path === path);
-    document.title = page && page.path !== "/" ? `${page.title} · OwenFlix` : "OwenFlix · OwenSlots Originals";
+    document.title = page && page.path !== "/" ? `${page.title} · OwenFlix` : "OwenFlix · A tribute to Owen";
     if (!hash) {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
       return;

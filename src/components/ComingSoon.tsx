@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Bell, BellRing, Ticket } from "lucide-react";
 import { PosterArt } from "./PosterArt";
 import { Disclaimer, Modal, SectionHeading } from "./ui";
-import { COMING_SOON } from "../data/movies";
+import { COMING_SOON } from "../data/comingSoon";
 import { MESSAGES } from "../config";
 import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
@@ -33,7 +33,7 @@ function GoldenTicket() {
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(242,194,122,.3),transparent_60%)]" />
           <div className="relative">
             <div className="mx-auto w-fit rotate-[-4deg] rounded-xl border-2 border-dashed border-black/40 bg-gradient-to-r from-gold-deep via-gold-bright to-gold px-8 py-5 shadow-[0_20px_60px_-10px_rgba(242,194,122,.7)]">
-              <p className="font-display text-[0.6rem] font-bold tracking-[0.5em] text-black/70">OWENSLOTS ORIGINALS</p>
+              <p className="font-display text-[0.6rem] font-bold tracking-[0.5em] text-black/70">OWENFLIX PRESENTS</p>
               <p className="font-display text-3xl font-black tracking-[0.15em] text-black">GOLDEN TICKET</p>
               <p className="font-display text-[0.6rem] font-bold tracking-[0.5em] text-black/70">ADMIT ONE · FOREVER</p>
             </div>

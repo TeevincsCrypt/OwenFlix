@@ -2,32 +2,29 @@ import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, Play, Plus } from "lucide-react";
 import { PosterArt } from "./PosterArt";
-import { MOVIES, type Movie } from "../data/movies";
+import { PALETTES, type ArtKey, type Palette } from "../data/art";
 import { X_POSTS, formatPostDate, type XPost } from "../data/posts";
 import { headline, loadPost, type PostData } from "../lib/xpost";
 import { useApp } from "../lib/app";
 import { useSound } from "../lib/sound";
-import { asset } from "../config";
 
 type Slide =
-  | { kind: "experience"; key: string; movie: Movie }
+  | { kind: "experience"; key: string }
   | { kind: "post"; key: string; post: XPost; n: number };
 
 /** The featured carousel: the tribute itself, then Owen's newest clips from data/posts.ts. */
 const SLIDES: Slide[] = [
-  { kind: "experience", key: "experience", movie: MOVIES.find((m) => m.id === "the-slot-king")! },
+  { kind: "experience", key: "experience" },
   ...X_POSTS.slice(0, 4).map((post, n) => ({ kind: "post" as const, key: post.id, post, n })),
 ];
 
 const AUTO_MS = 8000;
 
-function ArtBackdrop({ movie }: { movie: Movie }) {
-  const [failed, setFailed] = useState(false);
-  if (movie.backdrop && !failed) return <img src={asset(movie.backdrop)} alt="" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />;
+function ArtBackdrop({ art, palette }: { art: ArtKey; palette: Palette }) {
   return (
     <>
-      <PosterArt art={movie.art} palette={movie.palette} variant="wide" bare className="absolute inset-0 hidden sm:block" />
-      <PosterArt art={movie.art} palette={movie.palette} variant="square" bare className="absolute inset-0 sm:hidden" />
+      <PosterArt art={art} palette={palette} variant="wide" bare className="absolute inset-0 hidden sm:block" />
+      <PosterArt art={art} palette={palette} variant="square" bare className="absolute inset-0 sm:hidden" />
     </>
   );
 }
@@ -41,8 +38,6 @@ function ThumbBackdrop({ src }: { src: string }) {
     </>
   );
 }
-
-const FALLBACK_ART = MOVIES.find((m) => m.id === "max-win-chronicles")!;
 
 export default function Hero() {
   const { openTrailer, openPost, myList, toggleList } = useApp();
@@ -67,13 +62,13 @@ export default function Hero() {
   const view =
     slide.kind === "experience"
       ? {
-          tag: "OwenSlots Original",
+          tag: "A tribute to Owen",
           title: "The Owen Slots Experience",
           description: "From legendary spins to unforgettable streams, every session has a story. A tribute made for Owen.",
-          backdrop: <ArtBackdrop movie={slide.movie} />,
+          backdrop: <ArtBackdrop art="spotlight" palette={PALETTES.gold} />,
           watch: openTrailer,
-          listKey: slide.movie.id,
-          name: slide.movie.title,
+          listKey: null,
+          name: "the tribute",
         }
       : (() => {
           const d = posts[slide.post.id];
@@ -84,13 +79,14 @@ export default function Hero() {
             tag: slide.n === 0 ? "Newest clip" : "Latest clip",
             title: caption || `New on X · ${formatPostDate(slide.post.date, false)}`,
             description: rest ? (rest.length > 170 ? `${rest.slice(0, 169)}…` : rest) : `Posted by Owen on X, ${date}. Hit Watch Now to play it right here.`,
-            backdrop: d?.thumb ? <ThumbBackdrop src={d.thumb} /> : <ArtBackdrop movie={FALLBACK_ART} />,
+            backdrop: d?.thumb ? <ThumbBackdrop src={d.thumb} /> : <ArtBackdrop art="jackpot" palette={PALETTES.gold} />,
             watch: () => openPost(slide.post.id),
-            listKey: `x:${slide.post.id}`,
+            listKey: `x:${slide.post.id}` as string | null,
             name: `the clip from ${date}`,
           };
         })();
-  const saved = myList.includes(view.listKey);
+  const listKey = view.listKey;
+  const saved = !!listKey && myList.includes(listKey);
 
   return (
     <section
@@ -130,8 +126,9 @@ export default function Hero() {
             <button onClick={() => (play("click"), view.watch())} className="btn-gold min-w-[9.5rem]">
               <Play className="size-4 fill-current" /> Watch Now
             </button>
+            {listKey && (
             <button
-              onClick={() => (play(saved ? "click" : "coin"), toggleList(view.listKey))}
+              onClick={() => (play(saved ? "click" : "coin"), toggleList(listKey))}
               aria-pressed={saved}
               aria-label={saved ? `Remove ${view.name} from My List` : `Add ${view.name} to My List`}
               title={saved ? "In My List" : "Add to My List"}
@@ -139,6 +136,7 @@ export default function Hero() {
             >
               {saved ? <Check className="size-5" /> : <Plus className="size-5" />}
             </button>
+            )}
 
             <div className="ml-auto flex items-center gap-3">
               <div className="mr-2 hidden items-center gap-1.5 sm:flex" aria-hidden>

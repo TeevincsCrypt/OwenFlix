@@ -74,7 +74,7 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
       exit={{ opacity: 0, scale: 1.08, filter: "blur(6px)" }}
       transition={{ duration: 1.1, ease: [0.4, 0, 0.2, 1] }}
       role="dialog"
-      aria-label="OwenSlots Originals introduction"
+      aria-label="OwenFlix introduction"
     >
       {/* Loading */}
       <AnimatePresence>
@@ -117,8 +117,8 @@ export default function Intro({ onEnter }: { onEnter: () => void }) {
           {stage >= 2 && (
             <motion.div initial={{ opacity: 0, scale: 0.86, filter: "blur(10px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: 1.6, ease: [0.2, 0.7, 0.2, 1] }} className="flex flex-col items-center">
               <Monogram className="size-16 drop-shadow-[0_0_30px_rgba(242,194,122,.45)] sm:size-20" />
-              <p className="mt-4 font-display text-xl font-bold tracking-[0.32em] text-gold sm:text-3xl">OWENSLOTS</p>
-              <p className="mt-1 font-display text-[0.62rem] tracking-[0.9em] text-white/60 sm:text-xs">ORIGINALS</p>
+              <p className="mt-4 font-display text-xl font-bold tracking-[0.32em] text-gold sm:text-3xl">OWENFLIX</p>
+              <p className="mt-1 font-display text-[0.62rem] tracking-[0.9em] text-white/60 sm:text-xs">A TRIBUTE TO OWEN</p>
             </motion.div>
           )}
         </AnimatePresence>

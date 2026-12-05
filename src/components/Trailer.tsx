@@ -20,7 +20,7 @@ interface Scene {
 
 /** About 40 seconds: 9 scenes of roughly 4.4s each. */
 const SCENES: Scene[] = [
-  { logo: true, title: "OWENSLOTS ORIGINALS", sub: "presents", sound: "boom" },
+  { logo: true, title: "OWENFLIX", sub: "presents", sound: "boom" },
   { title: "EVERY LEGEND HAS A STORY.", art: "spotlight", palette: PALETTES.gold, sound: "whoosh" },
   { title: "THIS ONE HAS A FEW JACKPOTS.", art: "jackpot", palette: PALETTES.gold, sound: "coin" },
   { kicker: "From the archive", title: "THE HIGHWAY.", art: "highway", palette: PALETTES.inferno, sound: "boom" },

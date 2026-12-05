@@ -4,14 +4,13 @@ export interface AppActions {
   openTrailer: () => void;
   openFinale: () => void;
   openClip: (id: string) => void;
-  openMovie: (id: string) => void;
   /** Plays one of Owen's X videos (data/posts.ts). */
   openPost: (id: string) => void;
   openSearch: () => void;
   replayIntro: () => void;
   foundTicket: boolean;
   setFoundTicket: (v: boolean) => void;
-  /** Items saved with the "+" button, newest first: Original ids, or "x:<post id>" for X videos. */
+  /** Clips saved with the "+" button, newest first, as "x:<post id>". */
   myList: string[];
   toggleList: (id: string) => void;
 }

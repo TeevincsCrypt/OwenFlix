@@ -4,7 +4,6 @@ import {
   Bell,
   Bookmark,
   Clapperboard,
-  Compass,
   Crown,
   Dices,
   ExternalLink,
@@ -36,8 +35,8 @@ type Item = { to: string; label: string; icon: Icon };
 export const NAV = [
   { to: "/", label: "Home" },
   { to: "/clips", label: "Clips" },
-  { to: "/originals", label: "Originals" },
   { to: "/giveaways", label: "Giveaways" },
+  { to: "/timeline", label: "Timeline" },
   { to: "/specials", label: "Specials" },
 ];
 
@@ -45,7 +44,6 @@ export const NAV = [
 const RAIL: Item[] = [
   { to: "/", label: "Home", icon: Home },
   { to: "/clips", label: "Clips", icon: Clapperboard },
-  { to: "/originals", label: "Originals", icon: Compass },
   { to: "/my-list", label: "My List", icon: Bookmark },
   { to: "/giveaways", label: "Giveaways", icon: Gift },
   { to: "/timeline", label: "Timeline", icon: History },
@@ -223,7 +221,7 @@ export default function Navbar() {
 
 // ---------------------------------------------------------------- Search, alerts, profile
 const ALERTS = [
-  { id: "a1", title: "New Original: The Slot King", text: "The flagship tribute production is now streaming.", action: { movie: "the-slot-king" } },
+  { id: "a1", title: "New clips added", text: "Owen's latest moments from X, playable right here.", action: { section: "latest" } },
   { id: "a2", title: "The Golden Machine is open", text: "Pull the lever. Every single spin wins.", action: { section: "slot" } },
   { id: "a3", title: "Something golden is hidden", text: "A Golden Ticket is tucked away somewhere on this page.", action: { section: "coming-soon" } },
   { id: "a4", title: "Watch the real thing", text: "Catch Owen live on Kick.", action: { href: OWEN.links.kick } },
@@ -231,7 +229,7 @@ const ALERTS = [
 
 function TopActions() {
   const { soundOn, setSoundOn, musicOn, setMusicOn, play } = useSound();
-  const { openSearch, openMovie, openTrailer, openFinale, replayIntro, foundTicket } = useApp();
+  const { openSearch, openTrailer, openFinale, replayIntro, foundTicket } = useApp();
   const [alerts, setAlerts] = useState(false);
   const [profile, setProfile] = useState(false);
   const [seen, setSeen] = useState(() => store.get("alerts-seen", false));
@@ -291,8 +289,7 @@ function TopActions() {
                     onClick={() => {
                       setAlerts(false);
                       play("click");
-                      if ("movie" in a.action) openMovie(a.action.movie);
-                      else if ("section" in a.action) goTo(a.action.section);
+                      if ("section" in a.action) goTo(a.action.section);
                     }}
                   >
                     {inner}

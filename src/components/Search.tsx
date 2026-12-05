@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Clapperboard, Film, LayoutGrid, Search as SearchIcon, X } from "lucide-react";
+import { ArrowRight, Clapperboard, LayoutGrid, Search as SearchIcon, X } from "lucide-react";
 import { Modal } from "./ui";
-import { PosterArt } from "./PosterArt";
-import { MOVIES } from "../data/movies";
 import { CLIPS, formatClipDate } from "../data/clips";
 import { goTo, useApp } from "../lib/app";
 
 const SECTIONS = [
   { id: "latest", title: "Latest Clips", text: "Owen's newest videos from X" },
   { id: "community", title: "Giveaways & Milestones", text: "Giveaways, leaderboards and milestones" },
-  { id: "originals", title: "OwenSlots Originals", text: "Ten tribute productions" },
   { id: "archives", title: "Legendary Moments", text: "The clip archive" },
   { id: "history", title: "Previously on OwenSlots", text: "The timeline" },
   { id: "bonus-hunts", title: "The Bonus Hunt Room", text: "Cards and the hunt journey" },
@@ -25,7 +22,7 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9 
 
 export default function Search({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [q, setQ] = useState("");
-  const { openMovie, openClip } = useApp();
+  const { openClip } = useApp();
 
   useEffect(() => {
     if (!open) setQ("");
@@ -35,13 +32,12 @@ export default function Search({ open, onClose }: { open: boolean; onClose: () =
     const t = norm(q.trim());
     const has = (...xs: string[]) => !t || xs.some((x) => norm(x).includes(t));
     return {
-      movies: MOVIES.filter((m) => has(m.title, m.genres.join(" "), m.description)),
       clips: CLIPS.filter((c) => has(c.title, c.note ?? "")),
       sections: SECTIONS.filter((s) => has(s.title, s.text)),
     };
   }, [q]);
 
-  const none = !r.movies.length && !r.clips.length && !r.sections.length;
+  const none = !r.clips.length && !r.sections.length;
   const pick = (fn: () => void) => {
     onClose();
     window.setTimeout(fn, 60);
@@ -55,7 +51,7 @@ export default function Search({ open, onClose }: { open: boolean; onClose: () =
           data-autofocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search Originals, clips and specials…"
+          placeholder="Search clips and pages…"
           aria-label="Search"
           className="min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-white/35"
         />
@@ -66,24 +62,6 @@ export default function Search({ open, onClose }: { open: boolean; onClose: () =
 
       <div className="space-y-7 p-5 sm:p-6">
         {none && <p className="py-10 text-center text-white/50">Nothing matches &ldquo;{q}&rdquo;. Try &ldquo;max&rdquo;, &ldquo;vault&rdquo; or &ldquo;portal&rdquo;.</p>}
-
-        {!!r.movies.length && (
-          <div>
-            <p className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-white/40">
-              <Film className="size-3.5" /> Originals
-            </p>
-            <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-              {r.movies.map((m) => (
-                <button key={m.id} onClick={() => pick(() => openMovie(m.id))} className="group text-left">
-                  <div className="aspect-[4/5] overflow-hidden rounded-xl ring-1 ring-white/10 transition group-hover:ring-gold">
-                    <PosterArt art={m.art} palette={m.palette} className="transition duration-500 group-hover:scale-105" />
-                  </div>
-                  <p className="mt-2 truncate text-sm text-white/85">{m.title}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
 
         {!!r.clips.length && (
           <div>
@@ -106,7 +84,7 @@ export default function Search({ open, onClose }: { open: boolean; onClose: () =
         {!!r.sections.length && (
           <div>
             <p className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-white/40">
-              <LayoutGrid className="size-3.5" /> On this page
+              <LayoutGrid className="size-3.5" /> Pages
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               {r.sections.map((s) => (

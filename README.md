@@ -1,4 +1,4 @@
-# OWENSLOTS ORIGINALS · OWENFLIX
+# OWENFLIX
 
 > *Every legend has a story. This one has a few jackpots.*
 
@@ -19,7 +19,7 @@ npm run build      # production build in dist/
 npm run preview    # serve the production build
 ```
 
-The build in `dist/` is a static site with one page per section (`/clips`, `/originals`, `/giveaways`, `/timeline`, `/specials`, `/hall-of-fame`, `/vip`, `/my-list`). The host must send every one of those addresses to `index.html`:
+The build in `dist/` is a static site with one page per section (`/clips`, `/giveaways`, `/timeline`, `/specials`, `/hall-of-fame`, `/vip`, `/my-list`). The host must send every one of those addresses to `index.html`:
 
 - **Vercel:** already set up in `vercel.json` (this is also where the X clip function runs).
 - **Netlify:** already set up in `public/_redirects`.
@@ -29,14 +29,13 @@ The build in `dist/` is a static site with one page per section (`/clips`, `/ori
 
 | Page | What's on it |
 |---|---|
-| `/` Home | Featured carousel, then rows: Latest Clips, My List, Giveaways & Milestones, Explore, Originals |
+| `/` Home | Featured carousel, then rows: Latest Clips, My List, Giveaways & Milestones, Explore |
 | `/clips` | Every clip from X (plays on the site) and the Legendary Moments archive |
-| `/originals` | The ten tribute Originals and Coming Soon |
 | `/giveaways` | Giveaways & Milestones |
 | `/timeline` | Previously on OwenSlots… |
 | `/specials` | The Golden Machine, the Bonus Hunt Room, the chat replay and Message Wall |
 | `/hall-of-fame` | The House of Champions leaderboard and the Awards |
-| `/vip` | VIP Lounge, Fortune Machine, Gift Vault (and the photo wall when it has photos) |
+| `/vip` | VIP Lounge, Fortune Machine, Gift Vault, Coming Soon (and the photo wall when it has photos) |
 | `/my-list` | Everything saved with **+** |
 
 The intro plays when someone opens the home page (once per visit); links straight to other pages skip it. The pages and their order live in `src/lib/router.tsx` and `src/pages/`.
@@ -49,10 +48,10 @@ The intro plays when someone opens the home page (once per visit); links straigh
 |---|---|
 | **Cinematic intro** | Loading bar, golden light, particles, staged title reveal, sound cues, optional lounge music, *Skip intro* |
 | **App shell** | Streaming-app layout: icon side rail (desktop), top tabs, search, notifications, profile menu, and a bottom tab bar on phones |
-| **Featured carousel** | Full-width hero that rotates through Originals, with *Watch Now*, *+ My List* and arrows |
+| **Featured carousel** | Full-width hero that opens with the tribute, then rotates through Owen's newest clips, with *Watch Now*, *+ My List* and arrows |
 | **Latest Clips** | Owen's video posts from X (newest first). Captions, thumbnails and the videos themselves load live. Clips play right on the site in OwenFlix's own player, with next/previous, auto-play of the next clip and a *More moments* list |
 | **Giveaways & Milestones** | Giveaways, leaderboards and milestones he has posted publicly, each linking to the source |
-| **Poster rows** | *My List* (appears once you save something) and the *OwenSlots Originals* |
+| **My List** | Clips saved with **+** (the row appears once you save something) |
 | **Trailer** | A built-in 40-second animated trailer (9 scenes with sound). Can be swapped for a real video |
 | **Legendary Moments Archive** | The real clip titles, filterable by *Big Moments / Close Calls / Classic Sessions / The Funny Moments / The Unexpected* |
 | **Previously on OwenSlots…** | Documentary timeline with a scroll-drawn gold line, expandable entries and clip links |
@@ -79,7 +78,7 @@ Also: a sound and music toggle, a profile menu, a photo wall, a responsive layou
 | `src/data/posts.ts` | **Latest Clips.** Paste a new X post ID at the top of the list |
 | `src/data/community.ts` | **Giveaways & Milestones.** Add new giveaways with where they were announced |
 | `src/data/clips.ts` | **The archive.** Add each clip's exact link, date, duration and thumbnail here |
-| `src/data/movies.ts` | The 10 Originals and the 6 Coming Soon posters |
+| `src/data/comingSoon.ts` | The Coming Soon posters on the VIP page |
 | `src/data/timeline.ts` | The timeline entries |
 | `src/data/awards.ts` | Award names and citations |
 | `src/data/messages.ts` | Chat replay lines, fortunes, leaderboard, Bonus Hunt cards and journey stages |
@@ -97,9 +96,6 @@ The clip **titles** come from the channel's publicly indexed archive. When this 
 
 ### How the X clips load
 `api/post.ts` is a small Vercel function. For each post in `src/data/posts.ts` it fetches the caption, thumbnail and video files from X (cached for an hour), strips links and promo codes, only passes on video addresses on X's own video server, and refuses any post not in the list. The site plays those videos in its own player, so visitors never leave the page. If a video can't be played, the player falls back to X's official embed. Locally (`npm run dev`) the function isn't running, so tiles show just the date and clips use the embed; everything works on Vercel.
-
-### Use real poster and backdrop images
-The posters and the featured carousel use original drawn artwork. To use real images instead (only ones you have permission to use), put them in `public/images/` and set `poster` (portrait, about 4:5) or `backdrop` (wide, about 16:9) on an Original in `src/data/movies.ts`, e.g. `backdrop: "images/slot-king-wide.jpg"`. The carousel order is set at the top of `src/components/Hero.tsx`.
 
 ### Use a real trailer video
 Put a video at `public/videos/trailer.mp4` and set `trailerVideo: "videos/trailer.mp4"` in `src/config.ts`.

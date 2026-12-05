@@ -34,7 +34,7 @@ export const TIMELINE: TimelineEntry[] = [
     date: "April 2025",
     title: "Portals & Gold",
     summary: "“2.8k Fire Portals” and “Midas 2.2k” join the archive.",
-    details: "Two clips from this month later inspired a pair of Originals, “Fire Portals” and “Midas Touch”.",
+    details: "Two more max-win titles are indexed this month: “2.8k Fire Portals” and “Midas 2.2k”.",
     clipIds: ["fire-portals", "midas"],
     art: "portal",
     palette: PALETTES.violet,
