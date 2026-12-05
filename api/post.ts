@@ -30,10 +30,28 @@ export function cleanCaption(raw: string, range?: [number, number]): string {
     .trim();
 }
 
+interface Variant {
+  bitrate?: number;
+  content_type?: string;
+  url?: string;
+}
 interface Media {
   media_url_https?: string;
   type?: string;
   original_info?: { width: number; height: number };
+  video_info?: { aspect_ratio?: [number, number]; duration_millis?: number; variants?: Variant[] };
+}
+
+/** MP4 files, best quality first, plus the HLS stream if there is one. */
+function videoSources(media: Media | undefined, top: { variants?: { type?: string; src?: string }[] } | undefined) {
+  const variants: Variant[] = media?.video_info?.variants ?? (top?.variants ?? []).map((v) => ({ content_type: v.type, url: v.src }));
+  const onX = (u?: string) => !!u && /^https:\/\/video\.twimg\.com\//.test(u);
+  const mp4 = variants
+    .filter((v) => v.content_type === "video/mp4" && onX(v.url))
+    .sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))
+    .map((v) => ({ url: v.url!, bitrate: v.bitrate ?? null, res: v.url!.match(/\/(\d+)x(\d+)\//)?.slice(1).map(Number) ?? null }));
+  const hls = variants.find((v) => v.content_type === "application/x-mpegURL" && onX(v.url))?.url ?? null;
+  return { mp4, hls };
 }
 
 export default async function handler(req: Request) {
@@ -47,8 +65,13 @@ export default async function handler(req: Request) {
     const t = await r.json();
     if (!t || t.__typename === "TweetTombstone") return json({ error: "Post unavailable" }, 404);
     const media: Media | undefined = t.mediaDetails?.find((m: Media) => m.type === "video" || m.type === "animated_gif") ?? t.mediaDetails?.[0];
+    const { mp4, hls } = videoSources(media, t.video);
     return json({
       id,
+      mp4,
+      hls,
+      durationMs: media?.video_info?.duration_millis ?? t.video?.durationMs ?? null,
+      views: typeof t.video?.viewCount === "number" ? t.video.viewCount : null,
       text: cleanCaption(t.text ?? "", t.display_text_range),
       createdAt: t.created_at ?? null,
       thumb: media?.media_url_https ?? t.video?.poster ?? null,

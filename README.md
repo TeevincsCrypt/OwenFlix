@@ -30,7 +30,7 @@ The build in `dist/` is a static site. Upload that folder to Netlify, Vercel, Cl
 | **Cinematic intro** | Loading bar, golden light, particles, staged title reveal, sound cues, optional lounge music, *Skip intro* |
 | **App shell** | Streaming-app layout: icon side rail (desktop), top tabs, search, notifications, profile menu, and a bottom tab bar on phones |
 | **Featured carousel** | Full-width hero that rotates through Originals, with *Watch Now*, *+ My List* and arrows |
-| **Latest Clips** | Owen's video posts from X (newest first). Captions and thumbnails load live; tapping plays the post with X's official player |
+| **Latest Clips** | Owen's video posts from X (newest first). Captions, thumbnails and the videos themselves load live. Clips play right on the site in OwenFlix's own player, with next/previous, auto-play of the next clip and a *More moments* list |
 | **Giveaways & Milestones** | Giveaways, leaderboards and milestones he has posted publicly, each linking to the source |
 | **Poster rows** | *My List* (appears once you save something) and the *OwenSlots Originals* |
 | **Trailer** | A built-in 40-second animated trailer (9 scenes with sound). Can be swapped for a real video |
@@ -76,7 +76,7 @@ The clip **titles** come from the channel's publicly indexed archive. When this 
 - To finish an entry, open the clip, copy its link into `url`, and fill in `date` and `duration`. Optionally add `embedUrl` (only if the platform allows embedding) and a `thumbnail` image in `public/images/`.
 
 ### How the X clips load
-`api/post.ts` is a small Vercel function. For each post in `src/data/posts.ts` it fetches the caption and thumbnail from X (cached for an hour), strips links and promo codes, and refuses any post not in the list. Locally (`npm run dev`) the function isn't running, so tiles show just the date; everything works on Vercel. Playing a clip uses X's official embed.
+`api/post.ts` is a small Vercel function. For each post in `src/data/posts.ts` it fetches the caption, thumbnail and video files from X (cached for an hour), strips links and promo codes, only passes on video addresses on X's own video server, and refuses any post not in the list. The site plays those videos in its own player, so visitors never leave the page. If a video can't be played, the player falls back to X's official embed. Locally (`npm run dev`) the function isn't running, so tiles show just the date and clips use the embed; everything works on Vercel.
 
 ### Use real poster and backdrop images
 The posters and the featured carousel use original drawn artwork. To use real images instead (only ones you have permission to use), put them in `public/images/` and set `poster` (portrait, about 4:5) or `backdrop` (wide, about 16:9) on an Original in `src/data/movies.ts`, e.g. `backdrop: "images/slot-king-wide.jpg"`. The carousel order is set at the top of `src/components/Hero.tsx`.

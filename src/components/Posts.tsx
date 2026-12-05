@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
-import { Award, ExternalLink, Gift, Heart, MessageCircle, Play, Radio, Trophy, Users } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Award, ChevronLeft, ChevronRight, ExternalLink, Eye, Gift, Heart, MessageCircle, Play, Radio, Trophy, Users } from "lucide-react";
 import { Modal } from "./ui";
 import { X_POSTS, formatPostDate, postUrl, type XPost } from "../data/posts";
 import type { CommunityItem } from "../data/community";
-import { headline, usePost } from "../lib/xpost";
+import { compact, formatDuration, headline, usePost, type PostData } from "../lib/xpost";
+import { useApp } from "../lib/app";
+import { useSound } from "../lib/sound";
+import { audio } from "../lib/audio";
 
 /** The X logo, used only to label links to X. */
 export function XLogo({ className = "" }: { className?: string }) {
@@ -26,7 +29,7 @@ export function ClipTile({ post, onOpen }: { post: XPost; onOpen: () => void }) 
   const thumb = !imgFailed ? data?.thumb : null;
 
   return (
-    <button onClick={onOpen} className={tile} aria-label={`Video posted on ${formatPostDate(post.date)}${caption ? `: ${caption}` : ""}. Play`}>
+    <button onClick={onOpen} className={tile} aria-label={`Clip posted on ${formatPostDate(post.date)}${caption ? `: ${caption}` : ""}. Play here`}>
       {thumb ? (
         <img src={thumb} alt="" loading="lazy" referrerPolicy="no-referrer" onError={() => setImgFailed(true)} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
       ) : (
@@ -38,7 +41,11 @@ export function ClipTile({ post, onOpen }: { post: XPost; onOpen: () => void }) 
       <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30" />
 
       <span className="absolute left-2.5 top-2.5 rounded-md bg-black/60 px-2 py-1 text-[0.68rem] font-medium text-white/90 backdrop-blur">{formatPostDate(post.date, false)}</span>
-      <XLogo className="absolute right-2.5 top-3 size-3.5 text-white/80" />
+      {data?.durationMs ? (
+        <span className="absolute right-2.5 top-2.5 rounded-md bg-black/60 px-1.5 py-1 text-[0.68rem] font-medium tabular-nums text-white/90 backdrop-blur">{formatDuration(data.durationMs)}</span>
+      ) : (
+        <XLogo className="absolute right-2.5 top-3 size-3.5 text-white/80" />
+      )}
 
       <span className="absolute left-1/2 top-[42%] grid size-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-gold/90 text-ink shadow-[0_8px_24px_-6px_rgba(217,161,78,.8)] transition duration-300 group-hover:scale-110">
         <Play className="ml-0.5 size-5 fill-current" />
@@ -48,18 +55,18 @@ export function ClipTile({ post, onOpen }: { post: XPost; onOpen: () => void }) 
         {caption ? (
           <p className="line-clamp-2 text-[0.8rem] font-medium leading-snug text-white drop-shadow">{caption}</p>
         ) : (
-          <p className="text-[0.8rem] font-medium uppercase tracking-[0.16em] text-white">Watch on X</p>
+          <p className="text-[0.8rem] font-medium uppercase tracking-[0.16em] text-white">Play clip</p>
         )}
-        {data && (data.likes != null || data.replies != null) && (
+        {data && (data.views != null || data.likes != null) && (
           <p className="mt-1.5 flex items-center gap-3 text-[0.68rem] text-white/60">
-            {data.likes != null && (
+            {data.views != null && (
               <span className="inline-flex items-center gap-1">
-                <Heart className="size-3" /> {data.likes.toLocaleString()}
+                <Eye className="size-3" /> {compact(data.views)}
               </span>
             )}
-            {data.replies != null && (
+            {data.likes != null && (
               <span className="inline-flex items-center gap-1">
-                <MessageCircle className="size-3" /> {data.replies.toLocaleString()}
+                <Heart className="size-3" /> {compact(data.likes)}
               </span>
             )}
           </p>
@@ -157,28 +164,182 @@ function Embed({ id }: { id: string }) {
   );
 }
 
+// ---------------------------------------------------------------- In-site player
+/** Plays the clip's MP4 straight from X's video server. Picks a lighter file on small screens and data saver. */
+function VideoPlayer({ data, onEnded, onFail }: { data: PostData; onEnded: () => void; onFail: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const { musicOn, soundOn } = useSound();
+  const sources = useMemo(() => {
+    const light = window.matchMedia("(max-width: 640px)").matches || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!light) return data.mp4;
+    const i = data.mp4.findIndex((v) => (v.bitrate ?? 0) <= 1_000_000);
+    return i > 0 ? [...data.mp4.slice(i), ...data.mp4.slice(0, i)] : data.mp4;
+  }, [data]);
+  const [n, setN] = useState(0);
+  const w = data.width ?? data.mp4[0]?.res?.[0] ?? 16;
+  const h = data.height ?? data.mp4[0]?.res?.[1] ?? 9;
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.play().catch(() => undefined);
+  }, [n, data.id]);
+
+  // Let the clip's own sound through: pause the lounge music while it plays.
+  useEffect(() => () => void (musicOn && soundOn && audio.startMusic()), [musicOn, soundOn]);
+
+  return (
+    <div className="relative mx-auto overflow-hidden rounded-xl bg-black shadow-2xl shadow-black" style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc(68svh * ${w / h}))` }}>
+      <video
+        key={sources[n]?.url}
+        ref={ref}
+        src={sources[n]?.url}
+        poster={data.thumb ?? undefined}
+        controls
+        playsInline
+        autoPlay
+        preload="metadata"
+        className="h-full w-full bg-black object-contain"
+        onPlay={() => audio.stopMusic()}
+        onEnded={onEnded}
+        onError={() => (n + 1 < sources.length ? setN(n + 1) : onFail())}
+      />
+    </div>
+  );
+}
+
+function UpNextItem({ post, active, onPick }: { post: XPost; active: boolean; onPick: () => void }) {
+  const s = usePost(post.id);
+  const d = s.status === "ok" ? s.data : null;
+  const caption = post.title ?? (d?.text ? headline(d.text, 60) : "Watch the clip");
+  return (
+    <button onClick={onPick} aria-current={active ? "true" : undefined} className={`flex w-full items-center gap-3 rounded-lg p-2 text-left transition ${active ? "bg-gold/10 ring-1 ring-gold/40" : "hover:bg-white/5"}`}>
+      <span className="relative aspect-[4/5] w-11 shrink-0 overflow-hidden rounded-md bg-ink-3">
+        {d?.thumb ? <img src={d.thumb} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" /> : <XLogo className="absolute inset-0 m-auto size-4 text-white/25" />}
+        {active && <span className="absolute inset-0 grid place-items-center bg-black/50"><span className="size-2 animate-pulse rounded-full bg-gold" /></span>}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className={`line-clamp-2 text-[0.8rem] leading-snug ${active ? "text-gold" : "text-white/85"}`}>{caption}</span>
+        <span className="mt-0.5 block text-[0.7rem] text-white/40">
+          {formatPostDate(post.date, false)}
+          {d?.durationMs ? ` · ${formatDuration(d.durationMs)}` : ""}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export function PostModal({ id, onClose }: { id: string | null; onClose: () => void }) {
+  const { openPost } = useApp();
   const post = X_POSTS.find((p) => p.id === id);
   const index = post ? X_POSTS.indexOf(post) : -1;
+  const s = usePost(id ?? "");
+  const data = s.status === "ok" ? s.data : null;
+  const [embedOnly, setEmbedOnly] = useState(false);
+  // Countdown to the next clip, tied to the clip that just ended so it can never fire twice.
+  const [cd, setCd] = useState<{ from: string; n: number } | null>(null);
+  const countdown = cd && cd.from === id ? cd.n : null;
+  const next = index >= 0 && index < X_POSTS.length - 1 ? X_POSTS[index + 1] : null;
+  const prev = index > 0 ? X_POSTS[index - 1] : null;
+
+  useEffect(() => {
+    setEmbedOnly(false);
+  }, [id]);
+
+  // After a clip ends, roll on to the next one (cancellable).
+  useEffect(() => {
+    if (countdown == null || !next) return;
+    if (countdown <= 0) {
+      setCd(null);
+      openPost(next.id);
+      return;
+    }
+    const t = window.setTimeout(() => setCd((c) => (c ? { ...c, n: c.n - 1 } : c)), 1000);
+    return () => clearTimeout(t);
+  }, [countdown, next, openPost]);
+
+  const playable = !!data?.mp4.length && !embedOnly;
+  const caption = post?.title ?? data?.text ?? "";
+  const navBtn = "grid size-9 place-items-center rounded-full border border-white/15 text-white/75 transition hover:border-gold hover:text-gold disabled:pointer-events-none disabled:opacity-25";
+
   return (
-    <Modal open={!!post} onClose={onClose} label={post ? `Video from ${formatPostDate(post.date)}` : "Video"}>
+    <Modal open={!!post} onClose={onClose} label={post ? `Clip from ${formatPostDate(post.date)}` : "Clip"} wide>
       {post && (
-        <div>
-          <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
-            <XLogo className="size-4 text-white" />
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium text-white">
-                @owenslots · Clip {String(X_POSTS.length - index).padStart(2, "0")}
-              </p>
-              <p className="text-xs text-white/50">Posted {formatPostDate(post.date)}</p>
+        <div className="grid lg:grid-cols-[1fr_17rem]">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 border-b border-white/10 py-3 pl-4 pr-16 sm:pl-5 lg:pr-5">
+              <XLogo className="size-4 shrink-0 text-white" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-white">
+                  @owenslots · Clip {String(index + 1).padStart(2, "0")} of {X_POSTS.length}
+                </p>
+                <p className="text-xs text-white/50">Posted {formatPostDate(post.date)}</p>
+              </div>
+              <button onClick={() => prev && openPost(prev.id)} disabled={!prev} aria-label="Previous clip" className={navBtn}>
+                <ChevronLeft className="size-4" />
+              </button>
+              <button onClick={() => next && openPost(next.id)} disabled={!next} aria-label="Next clip" className={navBtn}>
+                <ChevronRight className="size-4" />
+              </button>
             </div>
-            <a href={postUrl(post.id)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/80 transition hover:border-gold hover:text-gold">
-              Open on X <ExternalLink className="size-3" />
-            </a>
+
+            <div className="relative bg-black/50 px-3 py-4 sm:px-5 sm:py-5">
+              {s.status === "loading" ? (
+                <div className="grid min-h-[16rem] place-items-center">
+                  <span className="size-8 animate-spin rounded-full border-2 border-white/15 border-t-gold" aria-label="Loading clip" />
+                </div>
+              ) : playable ? (
+                <VideoPlayer key={post.id} data={data!} onEnded={() => next && setCd({ from: post.id, n: 4 })} onFail={() => setEmbedOnly(true)} />
+              ) : (
+                <Embed id={post.id} />
+              )}
+
+              {countdown != null && next && (
+                <div className="absolute inset-x-0 bottom-8 mx-auto flex w-fit items-center gap-3 rounded-full border border-white/10 bg-ink/90 py-1.5 pl-4 pr-1.5 text-sm shadow-xl backdrop-blur">
+                  Next clip in {countdown}s
+                  <button onClick={() => openPost(next.id)} className="rounded-full bg-gold px-3 py-1 text-xs font-medium text-ink">
+                    Play now
+                  </button>
+                  <button onClick={() => setCd(null)} className="rounded-full px-3 py-1 text-xs text-white/70 hover:bg-white/10">
+                    Cancel
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="px-4 py-4 sm:px-5">
+              {caption && <p className="whitespace-pre-line text-[0.95rem] leading-relaxed text-white/85">{caption}</p>}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/50">
+                {data?.views != null && (
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="size-3.5" /> {compact(data.views)} views
+                  </span>
+                )}
+                {data?.likes != null && (
+                  <span className="inline-flex items-center gap-1">
+                    <Heart className="size-3.5" /> {compact(data.likes)}
+                  </span>
+                )}
+                {data?.replies != null && (
+                  <span className="inline-flex items-center gap-1">
+                    <MessageCircle className="size-3.5" /> {compact(data.replies)}
+                  </span>
+                )}
+                <a href={postUrl(post.id)} target="_blank" rel="noopener noreferrer" className="ml-auto inline-flex items-center gap-1 text-white/45 hover:text-gold">
+                  View on X <ExternalLink className="size-3" />
+                </a>
+              </div>
+            </div>
           </div>
-          <div className="bg-black/40 px-3 py-5 sm:px-6">
-            <Embed id={post.id} />
-          </div>
+
+          <aside className="border-t border-white/10 p-3 lg:max-h-[86svh] lg:overflow-y-auto lg:border-l lg:border-t-0" aria-label="More clips">
+            <p className="flex min-h-11 items-center px-2 pb-2 text-xs font-medium uppercase tracking-[0.16em] text-white/40 lg:pr-12">More moments</p>
+            <div className="space-y-1">
+              {X_POSTS.map((p) => (
+                <UpNextItem key={p.id} post={p} active={p.id === post.id} onPick={() => openPost(p.id)} />
+              ))}
+            </div>
+          </aside>
         </div>
       )}
     </Modal>
