@@ -1,19 +1,11 @@
 import * as THREE from 'three';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
-import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import fontJson from './font.json';
-import { BRAND } from '../brand';
 import { dissolvable, C } from './materials';
 import { clamp, inCubic, outBack, rng, smooth } from './util';
 
 const font = new FontLoader().parse(fontJson as never);
 const cache = new Map<string, THREE.BufferGeometry>();
-let logoShapes: THREE.Shape[] | null = null;
-export async function loadLogo() {
-  if (!BRAND.logoSvg) return;
-  const d = await new SVGLoader().loadAsync(BRAND.logoSvg);
-  logoShapes = d.paths.flatMap((p) => SVGLoader.createShapes(p));
-}
 function extrude(shapes: THREE.Shape[], unit = 1) {
   const g = new THREE.ExtrudeGeometry(shapes, { depth: 0.22 * unit, bevelEnabled: true, bevelThickness: 0.03 * unit, bevelSize: 0.016 * unit, bevelSegments: 4, curveSegments: 10 });
   return g;
@@ -27,23 +19,14 @@ const adv = (ch: string) => (fontJson.glyphs as Record<string, { ha: number }>)[
 
 export type Letter = { mesh: THREE.Mesh; home: THREE.Vector3; r: [number, number, number, number]; line: number; k: number };
 
-/** Words as physical objects: satin faces for legibility, violet-lit chrome sides. */
+/** Words as physical objects: satin faces for legibility, green-lit chrome sides. */
 export class Type3D extends THREE.Group {
   letters: Letter[] = [];
-  face = dissolvable(new THREE.MeshStandardMaterial({ metalness: 0.75, roughness: 0.24, color: 0xffffff, emissive: 0xf1eaff, emissiveIntensity: 0.62 }));
-  side = dissolvable(new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.16, color: C.lilac, emissive: C.violet, emissiveIntensity: 0.35 }));
-  constructor(lines: string[], width: number, o: { gap?: number; justify?: boolean; seed?: number; logo?: boolean; depth?: number } = {}) {
+  face = dissolvable(new THREE.MeshStandardMaterial({ metalness: 0.75, roughness: 0.24, color: 0xffffff, emissive: 0xeefff2, emissiveIntensity: 0.62 }));
+  side = dissolvable(new THREE.MeshStandardMaterial({ metalness: 1, roughness: 0.16, color: C.accent, emissive: C.primary, emissiveIntensity: 0.55 }));
+  constructor(lines: string[], width: number, o: { gap?: number; justify?: boolean; seed?: number; depth?: number } = {}) {
     super();
     const R = rng(o.seed ?? 7), track = -0.035;
-    if (o.logo && logoShapes) {
-      const g = extrude(logoShapes, 40); g.computeBoundingBox();
-      const b = g.boundingBox!, s = width / (b.max.x - b.min.x); g.center(); g.scale(s, -s, s);
-      const m = new THREE.Mesh(g, [this.face, this.side]); this.add(m);
-      // SVG y points down; the flip reverses winding, so render both sides.
-      this.face.side = this.side.side = THREE.DoubleSide;
-      this.letters.push({ mesh: m, home: new THREE.Vector3(), r: [R(), R(), R(), R()], line: 0, k: 0 });
-      return;
-    }
     const widths = lines.map((l) => [...l].reduce((a, c) => a + adv(c) + track, -track)), max = Math.max(...widths);
     let y = 0; const total = lines.reduce((a, l) => a + l.length, 0); let k = 0;
     lines.forEach((l, li) => {
@@ -82,5 +65,5 @@ export class Type3D extends THREE.Group {
     }
   }
   setDissolve(v: number) { this.face.dis.value = this.side.dis.value = v; }
-  setGlow(v: number) { this.face.emissiveIntensity = 0.62 + v; this.side.emissiveIntensity = 0.35 + v; }
+  setGlow(v: number) { this.face.emissiveIntensity = 0.62 + v; this.side.emissiveIntensity = 0.55 + v; }
 }

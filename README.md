@@ -19,7 +19,7 @@ One playhead (0-90s) drives everything. The film plays it with GSAP; the site sc
 - `src/engine/`: director and portals, materials, 3D type, particles
 - `scripts/score.py`: original synthesised score, cue times match the scenes
 
-## Still placeholders
-The Monica wordmark, colours and phone screen are stand-ins. Put official files in `public/brand/` and set `logoSvg`, `screen` and `colors` in `src/brand.ts`, then rebuild and re-render.
+## Brand assets
+Colours, the ribbon M (modelled in `src/engine/mark.ts`) and the app UI come from Monica's public App Store listing. `scripts/brand-assets.py` cuts the UI and masks other companies' names, because the contest rules say not to show them. The MONICA lettering is set in Unbounded, not Monica's own typeface.
 
 Typeface: Unbounded (SIL Open Font License).

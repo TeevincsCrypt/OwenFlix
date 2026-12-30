@@ -41,9 +41,9 @@ export class Exchange extends World {
       for (let k = 0; k < 18; k++) { const a = (k / 18) * 6.283; e.set(0, 0, a); q.setFromEuler(e); M.compose(v3(Math.cos(a) * r, Math.sin(a) * r, 0), q, v3(1, 1, 1)); teeth.setMatrixAt(k, M); }
       g.add(teeth); s.add(g); this.gyro.push(g);
     });
-    this.usdt = coin('USDT', 3.2, chrome(0.2, 0xf3f0fa)); this.naira = coin('₦', 2.9, chrome(0.2, 0xa57bff)); s.add(this.usdt.g, this.naira.g);
+    this.usdt = coin('USDT', 3.2, chrome(0.2, 0xf4faf6)); this.naira = coin('₦', 2.9, chrome(0.2, 0x35c95c)); s.add(this.usdt.g, this.naira.g);
     // Two energy formations, one per currency.
-    [['USDT', -17, C.white, 5.2], ['₦', 17, C.violet, 4]].forEach(([l, x, col, w], i) => {
+    [['USDT', -17, C.white, 5.2], ['₦', 17, C.primary, 4]].forEach(([l, x, col, w], i) => {
       const g = new THREE.Group(); g.position.set(x as number, 5, -12);
       const mt = liquidGlass(ctx.cube, { wobble: 1.6, freq: 0.4, alpha: 0.22 }); mt.uniforms.uGlow.value = i ? 0.22 : 0.02; this.timed.push(mt.uniforms.uTime);
       g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(5.6, ctx.q > 0.5 ? 26 : 14), mt)); g.add(new Type3D([l as string], w as number, { depth: 1 }));
@@ -53,7 +53,7 @@ export class Exchange extends World {
       s.add(g); this.clouds.push({ g, m: mt });
     });
     this.curve = new THREE.CatmullRomCurve3([v3(-17, 5, -12), v3(-20, 3, 2), v3(-14, -1, 14), v3(-5, -2.5, 19), v3(3, -1.5, 14), v3(3, 0, 6), v3(0, 0, 0)]);
-    this.path = energyPath(C.lilac, { speed: 0.9, packets: 7, base: 0.3 }); this.timed.push(this.path.uniforms.uTime); s.add(new THREE.Mesh(new THREE.TubeGeometry(this.curve, 200, 0.09, 6), this.path));
+    this.path = energyPath(C.accent, { speed: 0.9, packets: 7, base: 0.3 }); this.timed.push(this.path.uniforms.uTime); s.add(new THREE.Mesh(new THREE.TubeGeometry(this.curve, 200, 0.09, 6), this.path));
     for (let i = 0; i < 20; i++) { const u = 0.1 + (i / 20) * 0.74, sq = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.11, 4, i % 2 ? 6 : 4), i % 3 ? bright : dark.clone()); sq.position.copy(this.curve.getPointAt(u)); sq.lookAt(this.curve.getPointAt(u + 0.01)); sq.userData = { u, q: sq.quaternion.clone() }; s.add(sq); this.tunnel.push(sq); }
     const n = ctx.q > 0.5 ? 14000 : 5000, from = sampleObject(this.usdt.g, n, 4), to = sampleObject(this.naira.g, n, 5); this.burst = new Morph(from, to, 0.75, 8); this.burst.u.uSwirl.value = 0.45; s.add(this.burst); this.timed.push(this.burst.u.uTime); this.pointy.push(this.burst.u.uPx);
     const tn = 1200, z = new Float32Array(tn * 3).map(() => (R() - 0.5) * 1.6); this.trail = new Morph(z, z, 0.6, 12); s.add(this.trail); this.timed.push(this.trail.u.uTime); this.pointy.push(this.trail.u.uPx);
@@ -63,7 +63,7 @@ export class Exchange extends World {
     for (const x of [this.tTitle, this.tZero1, this.tZero2]) x.position.set(0, -7.9, 4);
     this.rig.add(this.tTitle, this.tZero1, this.tZero2, this.fine); s.add(this.rig);
     this.ballMat = liquidGlass(ctx.cube, { wobble: 0.5, freq: 0.7 }); this.timed.push(this.ballMat.uniforms.uTime); this.ball = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 30), this.ballMat); s.add(this.ball);
-    this.light = new THREE.PointLight(C.lilac, 0, 0, 1.1); s.add(this.light);
+    this.light = new THREE.PointLight(C.accent, 0, 0, 1.1); s.add(this.light);
     const d = dust(ctx.q > 0.5 ? 3000 : 1000, [70, 70, 130], [0, 0, 0], 0.7, 9); s.add(d); this.timed.push(d.u.uTime); this.pointy.push(d.u.uPx);
     this.spot(this.clouds[0].g, 7, 26, 31, 'USDT'); this.spot(this.clouds[1].g, 7, 26, 31, 'Nigerian naira'); this.spot(this.gyro[0], 6, 31, 41.5, '0% conversion fee. 0% bank withdrawal fee.');
   }

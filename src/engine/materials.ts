@@ -3,22 +3,22 @@ import { BRAND } from '../brand';
 import { NOISE } from './util';
 
 export const C = {
-  violet: new THREE.Color(BRAND.colors.violet), lilac: new THREE.Color(BRAND.colors.lilac),
+  primary: new THREE.Color(BRAND.colors.primary), accent: new THREE.Color(BRAND.colors.accent),
   white: new THREE.Color(BRAND.colors.white), black: new THREE.Color(BRAND.colors.black),
 };
 
-/** A dark photographic studio: thin softboxes and one violet wash. This is what the chrome and glass reflect. */
+/** A dark photographic studio: thin softboxes and one brand-green wash. This is what the chrome and glass reflect. */
 export function makeEnvironment(renderer: THREE.WebGLRenderer) {
   const s = new THREE.Scene();
   const card = (w: number, h: number, pos: [number, number, number], color: THREE.Color, k: number) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: { c: { value: color.clone().multiplyScalar(k) } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying vec2 u;uniform vec3 c;void main(){vec2 e=smoothstep(0.,.5,u)*smoothstep(0.,.5,1.-u);gl_FragColor=vec4(c*e.x*e.y*mix(.35,1.,u.y)+.003,1.);}' }));
     m.position.set(...pos); m.lookAt(0, 0, 0); s.add(m);
   };
-  s.background = new THREE.Color(0x050309);
+  s.background = new THREE.Color(0x020604);
   card(1.2, 16, [-9, 2, 4], C.white, 6.5); card(0.6, 16, [-7, 2, 7], C.white, 5);
-  card(14, 1.0, [0, 10, 2], C.white, 6); card(9, 4, [3, 9, -6], C.lilac, 2.2);
-  card(5, 12, [10, 0, 2], C.violet, 3.4); card(0.35, 14, [8, 1, 7], C.white, 6);
-  card(12, 5, [0, -9, 3], C.violet, 1.3); card(3, 9, [-4, 0, -10], C.violet, 3); card(0.4, 12, [4, 0, 10], C.lilac, 4);
+  card(14, 1.0, [0, 10, 2], C.white, 6); card(9, 4, [3, 9, -6], C.accent, 1.3);
+  card(5, 12, [10, 0, 2], C.primary, 4.4); card(0.35, 14, [8, 1, 7], C.white, 6);
+  card(12, 5, [0, -9, 3], C.primary, 1.3); card(3, 9, [-4, 0, -10], C.primary, 3); card(0.4, 12, [4, 0, 10], C.accent, 2.5);
   const cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   new THREE.CubeCamera(0.1, 50, cube).update(renderer, s);
   const pm = new THREE.PMREMGenerator(renderer);
@@ -26,7 +26,7 @@ export function makeEnvironment(renderer: THREE.WebGLRenderer) {
   return { cube: cube.texture, pmrem };
 }
 
-/** Adds a noise dissolve with a burning violet edge to any standard material. */
+/** Adds a noise dissolve with a burning lime edge to any standard material. */
 export function dissolvable<T extends THREE.MeshStandardMaterial>(m: T, scale = 1.2) {
   const u = { value: 0 };
   m.onBeforeCompile = (sh) => {
@@ -35,31 +35,31 @@ export function dissolvable<T extends THREE.MeshStandardMaterial>(m: T, scale = 
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvDp=(modelMatrix*vec4(position,1.)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vDp;uniform float uDis;${NOISE}`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if(uDis>.001){float dn=fbm(vDp*${scale.toFixed(2)});float de=dn-mix(.1,.95,uDis);if(de<0.)discard;totalEmissiveRadiance+=vec3(.75,.45,1.6)*smoothstep(.06,0.,de)*3.;}`);
+      if(uDis>.001){float dn=fbm(vDp*${scale.toFixed(2)});float de=dn-mix(.1,.95,uDis);if(de<0.)discard;totalEmissiveRadiance+=vec3(.6,1.35,.15)*smoothstep(.05,0.,de)*1.5;}`);
   };
   m.customProgramCacheKey = () => 'dis' + scale;
   return Object.assign(m, { dis: u });
 }
 
-export const chrome = (rough = 0.09, color = 0xd8d2e6) => new THREE.MeshStandardMaterial({ metalness: 1, roughness: rough, color });
-export const obsidian = (rough = 0.22) => new THREE.MeshStandardMaterial({ metalness: 0.9, roughness: rough, color: 0x2a2436 });
+export const chrome = (rough = 0.09, color = 0xdfeae2) => new THREE.MeshStandardMaterial({ metalness: 1, roughness: rough, color });
+export const obsidian = (rough = 0.22) => new THREE.MeshStandardMaterial({ metalness: 0.9, roughness: rough, color: 0x14231a });
 
 /** Liquid glass: displaced surface, dispersive refraction and fresnel reflection of the studio. */
 export function liquidGlass(cube: THREE.CubeTexture, o: { wobble?: number; freq?: number; alpha?: number } = {}) {
   return new THREE.ShaderMaterial({
     transparent: true, side: THREE.FrontSide,
-    uniforms: { uEnv: { value: cube }, uTime: { value: 0 }, uWob: { value: o.wobble ?? 0 }, uFreq: { value: o.freq ?? 1 }, uGlow: { value: 0 }, uAlpha: { value: o.alpha ?? 1 }, uViolet: { value: C.violet } },
+    uniforms: { uEnv: { value: cube }, uTime: { value: 0 }, uWob: { value: o.wobble ?? 0 }, uFreq: { value: o.freq ?? 1 }, uGlow: { value: 0 }, uAlpha: { value: o.alpha ?? 1 }, uBrand: { value: C.primary } },
     vertexShader: `uniform float uTime,uWob,uFreq;varying vec3 vN,vP;varying float vH;${NOISE}
       float d(vec3 p){return (vnoise(p*uFreq+vec3(0.,uTime*.5,uTime*.3))*.8+vnoise(p*uFreq*2.+uTime*.4)*.2-.5)*uWob;}
       void main(){vec3 p=position,n=normal;vH=0.;
       if(uWob>0.001){vec3 a=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0))),b=cross(n,a);float e=.06;
         float d0=d(p);vec3 q=p+n*d0,qa=p+a*e;qa+=n*d(qa);vec3 qb=p+b*e;qb+=n*d(qb);n=normalize(cross(qa-q,qb-q));p=q;vH=d0;}
       vec4 w=modelMatrix*vec4(p,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*w;}`,
-    fragmentShader: `uniform samplerCube uEnv;uniform float uGlow,uAlpha;uniform vec3 uViolet;varying vec3 vN,vP;varying float vH;
+    fragmentShader: `uniform samplerCube uEnv;uniform float uGlow,uAlpha;uniform vec3 uBrand;varying vec3 vN,vP;varying float vH;
       void main(){vec3 V=normalize(vP-cameraPosition),N=normalize(vN);float f=pow(1.-max(dot(-V,N),0.),3.);
       vec3 N2=normalize(N+.55*sin(vP.yzx*1.7+N*3.));vec3 r=vec3(textureCube(uEnv,refract(V,N,.72)).r,textureCube(uEnv,refract(V,N,.69)).g,textureCube(uEnv,refract(V,N,.65)).b)*.3;vec3 q=refract(reflect(V,-N2),N,.8);r+=vec3(textureCube(uEnv,q+N*.04).r,textureCube(uEnv,q).g,textureCube(uEnv,q-N*.05).b)*.55;r=r*r*1.5+r*.12;
       vec3 l=textureCube(uEnv,reflect(V,N)).rgb;
-      vec3 c=r*vec3(.55,.42,.8)*.62+l*(.12+f*1.2)+uViolet*(f*.22+uGlow*pow(max(dot(-V,N),0.),5.)*2.2);
+      vec3 c=r*vec3(.3,.8,.34)*.62+l*(.12+f*1.2)+uBrand*(f*.22+uGlow*pow(max(dot(-V,N),0.),5.)*2.2);
       gl_FragColor=vec4(c,clamp(mix(uAlpha,1.,f)+dot(l,vec3(.05)),0.,1.));}`,
   });
 }
@@ -77,4 +77,4 @@ export function energyPath(color: THREE.Color, o: { speed?: number; packets?: nu
 }
 
 /** Wet black floor laid over mirrored geometry. */
-export const wetFloor = (opacity = 0.8) => new THREE.MeshBasicMaterial({ color: 0x030206, transparent: true, opacity });
+export const wetFloor = (opacity = 0.8) => new THREE.MeshBasicMaterial({ color: 0x010402, transparent: true, opacity });

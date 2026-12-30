@@ -12,10 +12,10 @@ export abstract class World {
   pulse = 0;
   sky: THREE.ShaderMaterial; private dome: THREE.Mesh;
   constructor(public ctx: Ctx, fog: number, glow: [number, number, number] = [0, 0, -1], haze = 1) {
-    this.scene.environment = ctx.pmrem; this.scene.background = new THREE.Color(0x020104); this.scene.fog = new THREE.FogExp2(new THREE.Color(0.013, 0.006, 0.034).multiplyScalar(haze), fog);
+    this.scene.environment = ctx.pmrem; this.scene.background = new THREE.Color(0x010402); this.scene.fog = new THREE.FogExp2(new THREE.Color(0.003, 0.02, 0.009).multiplyScalar(haze), fog);
     // Atmosphere: one distant light source in the haze, so far structures read as silhouettes.
     this.sky = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, depthTest: false, uniforms: { uD: { value: new THREE.Vector3(...glow).normalize() }, uK: { value: 1 }, uTime: { value: 0 }, uH: { value: haze } }, vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
-      fragmentShader: `varying vec3 vD;uniform vec3 uD;uniform float uK,uTime,uH;${NOISE}void main(){vec3 d=normalize(vD);float a=max(dot(d,uD),0.);float n=fbm(d*3.2+uTime*.02);vec3 c=vec3(.013,.006,.034)*uH*(.5+n)+vec3(.16,.07,.42)*pow(a,14.)*(.35+n)*uH+vec3(.55,.4,.95)*pow(a,130.)*.35*uH;gl_FragColor=vec4(c*uK,1.);}` });
+      fragmentShader: `varying vec3 vD;uniform vec3 uD;uniform float uK,uTime,uH;${NOISE}void main(){vec3 d=normalize(vD);float a=max(dot(d,uD),0.);float n=fbm(d*3.2+uTime*.02);vec3 c=vec3(.003,.02,.009)*uH*(.5+n)+vec3(.012,.23,.07)*pow(a,14.)*(.35+n)*uH+vec3(.5,.85,.3)*pow(a,130.)*.35*uH;gl_FragColor=vec4(c*uK,1.);}` });
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(5, 24, 16), this.sky); this.dome.frustumCulled = false; this.dome.renderOrder = -100; this.scene.add(this.dome); this.timed.push(this.sky.uniforms.uTime);
   }
   abstract update(t: number, time: number): void;

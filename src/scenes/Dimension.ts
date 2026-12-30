@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { World, Ctx } from '../engine/World';
 import { chrome, obsidian, liquidGlass, energyPath, C } from '../engine/materials';
 import { Type3D } from '../engine/type';
+import { Mark } from '../engine/mark';
 import { Morph, dust, sampleObject } from '../engine/particles';
 import { hit, inCubic, lerp, outBack, outExpo, ramp, rng, smooth, v3, Key } from '../engine/util';
 
@@ -15,7 +16,7 @@ export class Dimension extends World {
     { t: 21, p: [0, 0, -168], l: [0, 0, -210] }, { t: 22.6, p: [0, 0, -178], l: [0, 0, -220] }, { t: 24.2, p: [0, 0, -214], l: [0, 0, -262], roll: 0.1 },
     { t: 26.8, p: [0, 0, -252], l: [0, 0, -270], roll: 0.5 },
   ];
-  seed; seedMat; core; logo; morph; everything; money; world; ring = new THREE.Group(); shock;
+  seed; seedMat; core; logo = new THREE.Group(); mark; word; morph; everything; money; world; ring = new THREE.Group(); shock;
   gates: { o: THREE.Object3D; i: number }[] = []; drift: { o: THREE.Object3D; y: number; s: number; r: number }[] = [];
   arch = new THREE.Group(); crystals: { m: THREE.Mesh; home: THREE.Vector3; r: number }[] = []; portal; portalMat; key; paths: THREE.ShaderMaterial[] = [];
   constructor(ctx: Ctx) {
@@ -23,11 +24,11 @@ export class Dimension extends World {
     const s = this.scene, R = rng(11);
     this.seedMat = liquidGlass(ctx.cube, { wobble: 1.7, freq: 0.42 }); this.timed.push(this.seedMat.uniforms.uTime);
     this.seed = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, ctx.q > 0.5 ? 40 : 22), this.seedMat); s.add(this.seed);
-    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 3), new THREE.MeshBasicMaterial({ color: C.violet.clone().multiplyScalar(5) })); s.add(this.core);
-    this.key = new THREE.PointLight(C.lilac, 0, 0, 1.2); this.key.position.set(0, 5, 14); s.add(this.key);
+    this.core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 3), new THREE.MeshBasicMaterial({ color: C.accent.clone().multiplyScalar(3) })); s.add(this.core);
+    this.key = new THREE.PointLight(C.accent, 0, 0, 1.2); this.key.position.set(0, 5, 14); s.add(this.key);
 
-    this.logo = new Type3D(['MONICA'], 15.5, { logo: true, depth: 2 }); s.add(this.logo);
-    this.shock = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 128), new THREE.MeshBasicMaterial({ color: C.lilac.clone().multiplyScalar(3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.add(this.shock);
+    this.mark = new Mark(15.4); this.mark.position.y = 1.9; this.word = new Type3D(['MONICA'], 13.2, { depth: 1.4 }); this.word.position.y = -4.2; this.logo.add(this.mark, this.word); s.add(this.logo);
+    this.shock = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 128), new THREE.MeshBasicMaterial({ color: C.accent.clone().multiplyScalar(3), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); s.add(this.shock);
 
     // Architecture: monoliths, impossible stairs, orbital rings.
     s.add(this.arch); const dark = obsidian(0.18), bright = chrome(0.08);
@@ -60,7 +61,7 @@ export class Dimension extends World {
     for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.25 + R() * 0.7), i % 3 ? bright : glass), a = R() * 6.28, r = 2.6 + R() * 3.4; m.scale.y = 2.2; m.position.set(Math.cos(a) * r, Math.sin(a) * r, -48 - i * 7.6 - R() * 4); if ([-128, -210].some((z) => m.position.z > z - 4 && m.position.z < z + 44)) continue; this.arch.add(m); this.drift.push({ o: m, y: m.position.y, s: 0.5 + R(), r: 2 }); }
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * 6.28, pts = [...Array(9)].map((_, k) => v3(Math.cos(a + k * 0.45) * (7 + 5 * R()), Math.sin(a + k * 0.45) * (7 + 5 * R()), -20 - k * 31));
-      const m = energyPath(i % 3 ? C.violet : C.lilac, { speed: 0.5, packets: 5, base: 0.25 }); this.timed.push(m.uniforms.uTime); this.paths.push(m);
+      const m = energyPath(i % 3 ? C.primary : C.accent, { speed: 0.5, packets: 5, base: 0.25 }); this.timed.push(m.uniforms.uTime); this.paths.push(m);
       s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 160, 0.07, 5), m));
     }
     this.everything = new Type3D(['EVERYTHING', 'MOVES.'], 30, { justify: true, gap: 0.2, seed: 2, depth: 2 }); this.everything.position.z = -36;
@@ -79,7 +80,7 @@ export class Dimension extends World {
 
     this.portalMat = liquidGlass(ctx.cube, { wobble: 0.7, freq: 0.7 }); this.timed.push(this.portalMat.uniforms.uTime);
     this.portal = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.75, 32, 140), this.portalMat); this.portal.position.z = -268; s.add(this.portal);
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(3.9, 64), new THREE.MeshBasicMaterial({ color: C.violet.clone().multiplyScalar(0.8), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending })); this.portal.add(disc);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(3.9, 64), new THREE.MeshBasicMaterial({ color: C.primary.clone().multiplyScalar(0.8), transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending })); this.portal.add(disc);
     this.spot(this.seed, 3, 2.5, 6, 'The first signal'); this.spot(this.logo, 6, 6.4, 9.2, 'Monica'); this.spot(this.portal, 6, 21, 26, 'Enter the exchange');
   }
   update(t: number, time: number) {
@@ -88,10 +89,10 @@ export class Dimension extends World {
     const fadeIn = ramp(t, 0.6, 2.2);
     this.core.visible = t < 6.1; this.core.scale.setScalar(Math.max(0.001, fadeIn * (0.75 + beat * 0.55) * lerp(1.8, 1, born) + pop * 5));
     this.seed.visible = t > 2.4 && t < 6.15; this.seed.scale.setScalar(Math.max(0.001, outBack(born) * (1 - 0.35 * ramp(t, 5.2, 5.75)) + pop * 1.6));
-    this.seed.rotation.set(time * 0.4, time * 0.7, 0); this.seedMat.uniforms.uGlow.value = 0.04 + beat * 0.12 + pop * 4 + this.hotspots[0].heat * 1.5;
+    this.seed.rotation.set(time * 0.4, time * 0.7, 0); this.seedMat.uniforms.uGlow.value = 0.1 + beat * 0.25 + pop * 4 + this.hotspots[0].heat * 1.5;
     this.seedMat.uniforms.uWob.value = 1.5 + ramp(t, 5, 6) * 3;
     this.logo.visible = t > 5.95 && t < 10.9;
-    if (this.logo.visible) { this.logo.pose(outExpo((t - 5.95) / 1.1), 0, 'slam'); this.logo.setDissolve(ramp(t, 8.7, 10.6)); this.logo.setGlow(hit(t, 6, 0.7) * 1.6 + this.hotspots[1].heat * 0.7); this.logo.rotation.y = lerp(-0.3, 0.12, ramp(t, 6, 9.4)); }
+    if (this.logo.visible) { const dis = ramp(t, 8.7, 10.6), gl = hit(t, 6, 0.7) * 1.2 + this.hotspots[1].heat * 0.5; this.mark.unfurl((t - 5.9) / 1.15); this.word.pose(outExpo((t - 6.5) / 1.1), 0, 'rise'); this.mark.setDissolve(dis); this.word.setDissolve(dis); this.mark.setGlow(gl); this.word.setGlow(gl); this.logo.rotation.y = lerp(-0.75, 0.16, ramp(t, 5.9, 9.2)); }
     this.scene.environmentRotation.set(0, t * 0.22 + ramp(t, 6, 9) * 2.4, 0);
     const sh = outExpo((t - 6) / 1.6); this.shock.visible = t > 6 && t < 7.8; this.shock.scale.setScalar(0.1 + sh * 42); (this.shock.material as THREE.MeshBasicMaterial).opacity = 1 - sh;
     this.key.intensity = 30 * ramp(t, 5.8, 6.2);

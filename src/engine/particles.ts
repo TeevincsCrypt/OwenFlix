@@ -22,7 +22,7 @@ export class Morph extends THREE.Points {
     const n = from.length / 3, R = rng(seed), rnd = new Float32Array(n * 4).map(() => R());
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(from, 3)); g.setAttribute('aTo', new THREE.BufferAttribute(to, 3)); g.setAttribute('aR', new THREE.BufferAttribute(rnd, 4));
-    const u: Record<string, THREE.IUniform> = { uP: { value: 0 }, uTime: { value: 0 }, uSize: { value: size }, uPx: { value: 1000 }, uSwirl: { value: 1 }, uGain: { value: 1 }, uA: { value: C.violet }, uB: { value: C.white } };
+    const u: Record<string, THREE.IUniform> = { uP: { value: 0 }, uTime: { value: 0 }, uSize: { value: size }, uPx: { value: 1000 }, uSwirl: { value: 1 }, uGain: { value: 1 }, uA: { value: C.primary }, uB: { value: C.white } };
     super(g, new THREE.ShaderMaterial({
       uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       vertexShader: `attribute vec3 aTo;attribute vec4 aR;uniform float uP,uTime,uSize,uPx,uSwirl;varying float vA;varying vec3 vC;uniform vec3 uA,uB;${NOISE}

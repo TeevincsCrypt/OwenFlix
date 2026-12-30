@@ -4,7 +4,6 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { DURATION } from '../brand';
 import { World, Ctx } from './World';
 import { makeEnvironment } from './materials';
-import { loadLogo } from './type';
 import { clamp, NOISE, ramp } from './util';
 import { Dimension } from '../scenes/Dimension';
 import { Exchange } from '../scenes/Exchange';
@@ -31,8 +30,8 @@ export class Director {
       void main(){vec2 p=(vU-.5)*vec2(min(uAsp,1.),1./max(uAsp,1.))*vec2(uAsp>1.?1.:1.,1.);p=(vU-.5)*(uAsp>1.?vec2(uAsp,1.):vec2(1.,1./uAsp));float l=length(p);vec2 n=p/max(l,1e-4);
       float reach=length(uAsp>1.?vec2(uAsp,1.):vec2(1.,1./uAsp))*.5+.25;float r=uP*uP*reach;r*=1.+(vnoise(vec3(n*1.3+5.,uT*1.2))-.5)*.55*(1.-uP);float d=l-r;
       float th=.02+.06*uP;float rim=smoothstep(th,0.,abs(d));vec2 inv=n/(uAsp>1.?vec2(uAsp,1.):vec2(1.,1./uAsp));
-      if(d<0.){float k=smoothstep(-th*2.6-r*.35,0.,d);vec2 o=-inv*k*k*.34;vec3 c=vec3(texture2D(b,vU+o*1.03).r,texture2D(b,vU+o).g,texture2D(b,vU+o*.97).b);float li=.08+.92*pow(.5+.5*dot(n,normalize(vec2(-.6,.8))),4.);c+=vec3(.5,.32,1.)*pow(k,14.)*.3*li+vec3(1.)*pow(k,60.)*.55*li;gl_FragColor=vec4(c,1.);}
-      else{float k=smoothstep(th*3.2,0.,d);vec2 o=inv*k*k*.12;vec3 c=vec3(texture2D(a,vU+o*1.15).r,texture2D(a,vU+o).g,texture2D(a,vU+o*.85).b);gl_FragColor=vec4(c*(1.-.6*k)+vec3(.2,.08,.5)*pow(k,8.)*.25,1.);}}` });
+      if(d<0.){float k=smoothstep(-th*2.6-r*.35,0.,d);vec2 o=-inv*k*k*.34;vec3 c=vec3(texture2D(b,vU+o*1.03).r,texture2D(b,vU+o).g,texture2D(b,vU+o*.97).b);float li=.08+.92*pow(.5+.5*dot(n,normalize(vec2(-.6,.8))),4.);c+=vec3(.35,.9,.3)*pow(k,14.)*.3*li+vec3(1.)*pow(k,60.)*.55*li;gl_FragColor=vec4(c,1.);}
+      else{float k=smoothstep(th*3.2,0.,d);vec2 o=inv*k*k*.12;vec3 c=vec3(texture2D(a,vU+o*1.15).r,texture2D(a,vU+o).g,texture2D(a,vU+o*.85).b);gl_FragColor=vec4(c*(1.-.6*k)+vec3(.03,.3,.08)*pow(k,8.)*.25,1.);}}` });
     this.grade = new THREE.ShaderMaterial({ depthTest: false, uniforms: { a: { value: null }, uT: { value: 0 }, uKick: { value: 0 }, uFade: { value: 1 }, uAsp: { value: 1 } }, vertexShader: VS, fragmentShader: `varying vec2 vU;uniform sampler2D a;uniform float uT,uKick,uFade;
       vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
       void main(){vec2 p=vU-.5;float r=dot(p,p);vec2 o=p*r*(.012+uKick*.09);vec3 c=vec3(texture2D(a,vU+o).r,texture2D(a,vU).g,texture2D(a,vU-o).b);
@@ -43,7 +42,7 @@ export class Director {
   }
   /** Builds worlds one at a time so the loader can breathe. */
   async load(progress: (p: number) => void) {
-    await loadLogo(); const env = makeEnvironment(this.renderer), ctx: Ctx = { ...env, q: this.quality }; const make = [Dimension, Exchange, City, Finale];
+    const env = makeEnvironment(this.renderer), ctx: Ctx = { ...env, q: this.quality }; const make = [Dimension, Exchange, City, Finale];
     if (this.mode === "render") this.setSize(360, 640, 1); else this.resize();
     for (let i = 0; i < 4; i++) { this.worlds.push(new make[i](ctx)); progress((i + 0.6) / 4); await new Promise((r) => setTimeout(r, 16)); this.warm(i); progress((i + 1) / 4); await new Promise((r) => setTimeout(r, 16)); }
     this.renderer.setRenderTarget(null);
