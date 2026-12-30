@@ -1,0 +1,14 @@
+const { chromium } = require('playwright'); const D = 'renders/site'; require('fs').mkdirSync(D, { recursive: true });
+const ok = (n, v, x = '') => { console.log(v ? 'PASS' : 'FAIL', n, x); if (!v) process.exitCode = 1; };
+const run = async (name, o, mobile) => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const c = await b.newContext(o), p = await c.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await p.goto('http://localhost:4173/'); await p.waitForSelector('.intro .primary', { timeout: 20000 }); await p.waitForTimeout(1800); await p.screenshot({ path: `${D}/${name}-intro.jpg`, type: 'jpeg' });
+  const bar = () => p.evaluate(() => { const e = document.querySelector('.bar div'); return e ? +e.style.transform.replace(/[^\d.]/g, '') * 90 : -1; });
+  await p.getByRole('button', { name: 'Enter the experience' }).click(); await p.waitForSelector('.track', { state: 'attached' }); await p.waitForTimeout(500);
+  await p.evaluate(() => scrollTo(0, (document.querySelector('.track').offsetHeight - innerHeight) * 0.395)); let t; for (let i = 0; i < 40 && (t = await bar()) < 36; i++) await p.waitForTimeout(500); ok(name + ' scroll drives camera', t > 35 && t < 39, t.toFixed(1)); await p.screenshot({ path: `${D}/${name}-scroll.jpg`, type: 'jpeg' });
+  if (!mobile) { const s = o.viewport; let l = ''; for (const [x, y] of [[.5, .3], [.5, .4], [.5, .25], [.45, .35]]) { await p.mouse.move(s.width * x, s.height * y); await p.waitForTimeout(500); l = await p.textContent('.tip'); if (l) break; } ok('hover label', /0%/.test(l), l); await p.mouse.down(); await p.mouse.up(); await p.getByRole('button', { name: 'Everyday payments' }).click(); for (let i = 0; i < 30 && (t = await bar()) < 43.5; i++) await p.waitForTimeout(500); ok('chapter jump', t > 43, t.toFixed(1)); await p.getByRole('button', { name: 'Sound on' }).click(); ok('sound toggle', await p.getByRole('button', { name: 'Sound off' }).isVisible()); }
+  ok(name + ' no sideways overflow', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await p.getByRole('button', { name: 'Play film' }).click(); await p.waitForTimeout(4000); t = await bar(); ok(name + ' film autoplays', t > 1.5 && t < 6, t.toFixed(1)); await p.keyboard.press('Escape'); ok(name + ' return to start', await p.locator('.intro').isVisible()); ok(name + ' no errors', !errs.length, errs.join('|').slice(0, 400)); await b.close(); };
+const which = process.argv[2]; const T = {
+ desktop: () => run('desktop', { viewport: { width: 1280, height: 720 } }),
+ phone: () => run('phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, true) };
+T[which]().catch((e) => { console.log('FAIL', which, e.message.slice(0, 500)); process.exit(1); });
