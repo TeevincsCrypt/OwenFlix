@@ -25,3 +25,8 @@ footer { bottom: 0; } nav { display: flex; gap: 22px; } nav button { color: #93b
 @media (min-width: 761px) { nav { position: fixed; left: clamp(18px, 3vw, 40px); top: 50%; transform: translateY(-50%); flex-direction: column; gap: 0; align-items: flex-start; } }
 @media (max-width: 760px) { nav button:not(.now) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .intro, header, footer { animation: none; } }
+.sound { position: relative; display: flex; gap: 20px; }
+.mixer { position: absolute; right: 0; top: 100%; display: grid; gap: 4px; padding: 14px 18px; background: rgba(4, 14, 8, .88); border-radius: 12px; }
+.mixer label { display: grid; grid-template-columns: 62px 130px; align-items: center; gap: 12px; min-height: 36px; font-size: 12px; }
+.mixer input { width: 100%; accent-color: var(--lime); cursor: pointer; }
+[data-phase='cinematic'] header:has(.mixer) { opacity: 1; }

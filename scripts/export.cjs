@@ -17,5 +17,5 @@ srv.listen(0, '127.0.0.1', async () => {
     await b.close();
   }));
   fs.writeFileSync(`${dir}/list.txt`, [...Array(D / CH).keys()].map((c) => `file '${String(c).padStart(2, '0')}.mp4'`).join('\n'));
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', `${dir}/list.txt`, '-i', 'public/audio/score.mp3', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', D, '-movflags', '+faststart', `renders/monica-${W}x${H}.mp4`], { stdio: 'inherit' }); srv.close(); console.log(r.status ? 'mux failed' : `renders/monica-${W}x${H}.mp4`); process.exit(r.status);
+  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-i', `${dir}/list.txt`, '-i', 'renders/mix.wav', '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-t', D, '-movflags', '+faststart', `renders/monica-${W}x${H}.mp4`], { stdio: 'inherit' }); srv.close(); console.log(r.status ? 'mux failed' : `renders/monica-${W}x${H}.mp4`); process.exit(r.status);
 });

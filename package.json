@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "film": "node scripts/export.cjs",
-    "score": "python3 scripts/score.py"
+    "audio": "python3 scripts/mix.py",
+    "remux": "node scripts/remux.cjs"
   },
   "dependencies": {
     "@fontsource/unbounded": "^6.0.2",
