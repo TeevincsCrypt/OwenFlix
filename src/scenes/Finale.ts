@@ -85,7 +85,7 @@ export class Finale extends World {
     const L = 84.2, still = ramp(t, 80.4, 81.2), idle = 1 - still, melt = ramp(t, 82, 83), win = ramp(t, 74.4, 76.2);
     this.scene.environmentRotation.set(0, t * 0.3 * 1 + ramp(t, 84, 90) * 1.2, 0);
     this.phone.visible = t < 83.1; this.phone.rotation.set(Math.sin(time * 0.5) * 0.05 * idle, (Math.sin(time * 0.4) * 0.12 + lerp(0.5, 0, ramp(t, 60, 66))) * idle, 0); this.phone.scale.setScalar(Math.max(0.001, 1 - melt));
-    this.screenMat.uniforms.uOn.value = ramp(t, 60.4, 62.6) * (1 - win);
+    this.screenMat.uniforms.uOn.value = ramp(t, 58.6, 60.4) * (1 - win);
     this.frontMark.unfurl(t < 74 ? (t - 63) / 1.3 : 1 - (t - 74) / 0.8); this.frontMark.rotation.y = Math.sin(time * 0.8) * 0.4;
     this.panels.forEach((p) => { const o = outBack(ramp(t, 65.4 + p.i * 0.4, 66.6 + p.i * 0.4)), b = ramp(t, 73.2 + p.i * 0.12, 74.4 + p.i * 0.12), k = Math.max(0, o * (1 - b)); p.g.visible = k > 0.01; p.g.scale.setScalar(k * (1 + (p.i < 2 ? this.hotspots[p.i + 1].heat * 0.1 : 0)) || 0.001); p.g.position.set(p.home.x * k, p.home.y * lerp(0.7, 1, k) + Math.sin(time * 0.8 + p.i) * 0.2, p.home.z * k); p.g.rotation.set(Math.sin(time * 0.5 + p.i) * 0.07, Math.atan2(this.camera.position.x, this.camera.position.z) * 0.8 + Math.sin(time * 0.6 + p.i * 2) * 0.1 + (1 - o) * 2, 0); });
     this.dio.visible = t > 74 && t < 83.1; this.dioRings.forEach((r, i) => { if (i < 3) r.rotation.set(Math.sin(time * 0.8 + i * 2) * 0.6, Math.cos(time * 0.7 + i * 2) * 0.6, 0); else r.rotation.z = Math.PI / 4 + i * 0.16 + time * 0.2 * (i % 2 ? 1 : -1); }); this.dioCoin.rotation.y = Math.sin(time * 0.9) * 0.7;

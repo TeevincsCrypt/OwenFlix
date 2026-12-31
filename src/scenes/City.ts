@@ -111,7 +111,7 @@ export class City extends World {
     const S = this.signs; S.elec.pose((t - 45.3) / 0.8, (t - 47.3) / 0.8, 'slam', 'part'); S.air.pose((t - 48.1) / 0.8, (t - 50.0) / 0.8, 'slam', 'part'); S.data.pose((t - 50.7) / 0.8, (t - 52.4) / 0.6, 'slam', 'fall'); S.tv.pose((t - 52.8) / 0.7, (t - 54.4) / 0.6, 'slam', 'fall');
     S.every.pose((t - 54.5) / 0.9, (t - 56.1) / 0.5, 'rise', 'fall'); S.one.pose((t - 56.4) / 0.7, (t - 57.9) / 0.8, 'slam', 'scatter'); S.fine.pose((t - 54.9) / 0.6, (t - 57.6) / 0.5);
     S.one.setGlow(hit(t, 56.7, 0.7) * 1.2); S.elec.setGlow(hit(t, W.elec, 1) * 2);
-    this.mono.setGlow(ramp(t, 53, 55) * 0.5); this.mono.scale.setScalar(Math.max(0.001, gone)); this.mono.visible = t > 50 && gone > 0.01; this.mark.unfurl(gone > 0.01 ? (t - 53.6) / 1.5 : 0); this.mark.scale.setScalar(Math.max(0.001, gone)); this.mark.rotation.y = Math.sin(time * 0.7) * 0.35;
+    this.mono.setGlow(ramp(t, 53, 55) * 0.5); this.mono.scale.setScalar(Math.max(0.001, gone)); this.mono.pose((t - 54.5) / 0.9); this.mono.visible &&= gone > 0.01; this.mark.unfurl(gone > 0.01 ? (t - 54.6) / 1.3 : 0); this.mark.scale.setScalar(Math.max(0.001, gone)); this.mark.rotation.y = Math.sin(time * 0.7) * 0.35;
     const cu = ramp(t, 58.3, 59.4); this.cube.visible = cu > 0.01; this.cube.scale.setScalar(outBack(cu) || 0.001); this.cube.rotation.set(0, ramp(t, 58.3, 61) * 0.8, 0); this.cubeMat.uniforms.uGlow.value = 0.4 + ramp(t, 59, 60.4) * 1.3;
   }
 }
