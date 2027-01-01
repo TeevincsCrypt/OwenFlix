@@ -10,7 +10,7 @@ function coin(label: string, w: number, rim: THREE.Material) {
   const p = [[0, -0.2], [1.95, -0.2], [2.02, -0.36], [2.4, -0.36], [2.48, -0.28], [2.48, 0.28], [2.4, 0.36], [2.02, 0.36], [1.95, 0.2], [0, 0.2]].map(([x, y]) => new THREE.Vector2(x, y));
   const m = new THREE.Mesh(new THREE.LatheGeometry(p, 96), rim); m.geometry.rotateX(Math.PI / 2); g.add(m);
   const reeds = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 0.05, 0.5), rim, 90), M = new THREE.Matrix4();
-  for (let i = 0; i < 90; i++) { const a = (i / 90) * 6.283; M.makeRotationZ(a); M.setPosition(Math.cos(a) * 2.49, Math.sin(a) * 2.49, 0); reeds.setMatrixAt(i, M); } g.add(reeds);
+  for (let i = 0; i < 90; i++) { const a = (i / 90) * 6.983; M.makeRotationZ(a); M.setPosition(Math.cos(a) * 2.49, Math.sin(a) * 2.49, 0); reeds.setMatrixAt(i, M); } g.add(reeds);
   const faces = [0, 1].map((i) => { const t = new Type3D([label], w, { depth: 0.7 }); t.position.z = i ? -0.24 : 0.24; t.rotation.y = i ? Math.PI : 0; g.add(t); return t; });
   return { g, faces };
 }
@@ -31,14 +31,14 @@ export class Exchange extends World {
     // Chamber: counter-rotating rings of curved blades.
     for (let r = 0; r < 9; r++) {
       const m = new THREE.InstancedMesh(new THREE.BoxGeometry(3.2, 10, 1.1), r % 3 === 1 ? bright : dark, 34);
-      for (let i = 0; i < 34; i++) { const a = (i / 34) * 6.283, rad = 34 + (i % 2) * 3; e.set(0, 0, a + 0.5); q.setFromEuler(e); M.compose(v3(Math.cos(a) * rad, Math.sin(a) * rad, 0), q, v3(1, 1, 5 + (i % 3) * 3)); m.setMatrixAt(i, M); }
+      for (let i = 0; i < 34; i++) { const a = (i / 34) * 6.983, rad = 34 + (i % 2) * 3; e.set(0, 0, a + 0.5); q.setFromEuler(e); M.compose(v3(Math.cos(a) * rad, Math.sin(a) * rad, 0), q, v3(1, 1, 5 + (i % 3) * 3)); m.setMatrixAt(i, M); }
       m.position.z = 56 - r * 16; m.frustumCulled = false; s.add(m); this.ribs.push(m);
     }
     // Transformation structure.
     [5.2, 6.5, 7.9].forEach((r, i) => {
       const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(r, 0.2 + i * 0.05, 16, 140), bright));
       const teeth = new THREE.InstancedMesh(new THREE.BoxGeometry(0.5, 0.9, 0.9), i === 1 ? dark : bright, 18);
-      for (let k = 0; k < 18; k++) { const a = (k / 18) * 6.283; e.set(0, 0, a); q.setFromEuler(e); M.compose(v3(Math.cos(a) * r, Math.sin(a) * r, 0), q, v3(1, 1, 1)); teeth.setMatrixAt(k, M); }
+      for (let k = 0; k < 18; k++) { const a = (k / 18) * 6.983; e.set(0, 0, a); q.setFromEuler(e); M.compose(v3(Math.cos(a) * r, Math.sin(a) * r, 0), q, v3(1, 1, 1)); teeth.setMatrixAt(k, M); }
       g.add(teeth); s.add(g); this.gyro.push(g);
     });
     this.usdt = coin('USDT', 3.2, chrome(0.2, 0xf4faf6)); this.naira = coin('₦', 2.9, chrome(0.2, 0x35c95c)); s.add(this.usdt.g, this.naira.g);
@@ -48,7 +48,7 @@ export class Exchange extends World {
       const mt = liquidGlass(ctx.cube, { wobble: 1.6, freq: 0.4, alpha: 0.22 }); mt.uniforms.uGlow.value = i ? 0.22 : 0.02; this.timed.push(mt.uniforms.uTime);
       g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(5.6, ctx.q > 0.5 ? 26 : 14), mt)); g.add(new Type3D([l as string], w as number, { depth: 1 }));
       const n = ctx.q > 0.5 ? 3500 : 1300, a = new Float32Array(n * 3);
-      for (let k = 0; k < n; k++) { const th = R() * 6.283, rr = 7 + Math.pow(R(), 2) * 5, y = (R() - 0.5) * (12 - rr) * 0.7; a.set([Math.cos(th) * rr, y, Math.sin(th) * rr], k * 3); }
+      for (let k = 0; k < n; k++) { const th = R() * 6.983, rr = 7 + Math.pow(R(), 2) * 5, y = (R() - 0.5) * (12 - rr) * 0.7; a.set([Math.cos(th) * rr, y, Math.sin(th) * rr], k * 3); }
       const p = new Morph(a, a, 0.9, 30 + i); p.u.uA.value = p.u.uB.value = col; p.rotation.z = i ? -0.5 : 0.5; g.add(p); this.timed.push(p.u.uTime); this.pointy.push(p.u.uPx);
       s.add(g); this.clouds.push({ g, m: mt });
     });
@@ -86,8 +86,11 @@ export class Exchange extends World {
     this.trail.visible = t > 27.6 && t < 33; this.trail.position.copy(this.curve.getPointAt(Math.max(0, u - 0.02)));
     this.path.uniforms.uFill.value = ramp(t, 27.4, 31.6); this.path.uniforms.uGain.value = 1 - ramp(t, 33.5, 35.5);
     this.tunnel.forEach((r, i) => { const near = Math.exp(-Math.pow((r.userData.u - u) * 13, 2)), on = ramp(t, 26.4 + i * 0.05, 27.6 + i * 0.05) * (1 - ramp(t, 31 + i * 0.03, 31.9 + i * 0.03)); r.visible = on > 0.01; r.quaternion.copy(r.userData.q); r.rotateZ(i * 0.3 + time * 0.3 + near * 1.6); r.scale.setScalar(on * (1 + near * 0.35) || 0.001); });
-    this.clouds.forEach((c, i) => { const p = i ? glow * 0.3 : -0.35 * ramp(t, 27.4, 28.6); c.g.scale.setScalar(1 + p + this.hotspots[i].heat * 0.12); c.g.children[2].rotation.y = time * 0.25; c.g.position.y = 5 + Math.sin(time * 0.6 + i * 2); c.g.visible = t < 41; const k = c.g.children[1]; k.rotation.y = Math.atan2(this.camera.position.x - c.g.position.x, this.camera.position.z - c.g.position.z); });
+    this.clouds.forEach((c, i) => { const p = i ? glow * 0.3 : -0.35 * ramp(t, 27.4, 28.6); c.g.scale.setScalar(1 + p + this.hotspots[i].heat * 0.12); c.g.children[2].rotation.y = time * 0.25; c.g.position.y = 5 + Math.sin(time * 0.6 + i * 2); c.g.visible = t < 41; if (this.wide) c.g.scale.multiplyScalar(Math.max(0.001, 1 - ramp(t, 30.6, 31.7))); const k = c.g.children[1]; k.rotation.y = Math.atan2(this.camera.position.x - c.g.position.x, this.camera.position.z - c.g.position.z); });
     this.rig.rotation.y = face;
+    // Landscape film: coin on the left, words on the right, and the lens shifted so the pair sits centred.
+    for (const x of [this.tTitle, this.tZero1, this.tZero2]) x.position.set(this.wide ? 14.8 : 0, this.wide ? y : -7.9, 4); this.fine.position.set(this.wide ? 14.8 : 0, this.wide ? y - 7.2 : -12.1, 4);
+    if (this.wide) { const k = ramp(t, 30.2, 31.8) - ramp(t, 41.6, 42.8), c = this.camera, p = v3(Math.cos(face) * 6.9, y, -Math.sin(face) * 6.9).project(c); c.projectionMatrix.elements[8] += p.x * k; c.projectionMatrix.elements[9] += p.y * k; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }
     this.tTitle.pose((t - 31.7) / 1.0, (t - 34.5) / 0.7, 'rise', 'fall'); this.tZero1.pose((t - 35.1) / 0.8, (t - 37.7) / 0.6, 'slam', 'fall'); this.tZero2.pose((t - 38.2) / 0.8, (t - 41.5) / 0.8, 'slam', 'scatter');
     this.tZero1.setGlow(hit(t, 35.4, 0.7)); this.tZero2.setGlow(hit(t, 38.5, 0.7)); this.fine.pose((t - 35.9) / 0.6, (t - 41.4) / 0.5);
     this.ball.visible = t > 41.4; this.ball.position.copy(pos).lerp(this.camera.position, land * 0.55); this.ball.scale.setScalar(outBack(ramp(t, 41.4, 42.4)) * (1 + land * 1.4) || 0.001); this.ball.rotation.y = time; this.ballMat.uniforms.uGlow.value = 0.05 + land * 0.12;

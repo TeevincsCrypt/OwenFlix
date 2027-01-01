@@ -90,7 +90,7 @@ export class Director {
   render(t: number, time: number, p: Punch = REST) {
     const asp = this.w / this.h, R = this.renderer, px = Math.min(this.w, this.h) * this.dpr * 1.3; R.info.reset();
     const pi = PORTALS.findIndex((p) => t > p.a && t < p.b), idx = PORTALS.filter((p) => t >= p.b).length;
-    const draw = (i: number, rt: THREE.WebGLRenderTarget) => { const w = this.worlds[i]; w.camera.zoom = this.mode === 'interactive' && asp >= 1 ? 0.84 : 1; w.frame(t, time, asp, this.smoothMouse, px); R.setRenderTarget(rt); R.clear(); R.render(w.scene, w.camera); };
+    const draw = (i: number, rt: THREE.WebGLRenderTarget) => { const w = this.worlds[i]; w.wide = asp >= 1.2 && this.mode !== 'interactive'; w.camera.zoom = this.mode === 'interactive' && asp >= 1 ? 0.84 : w.wide ? 1 - 0.18 * (ramp(t, 63.5, 65.4) - ramp(t, 73, 74.8)) - 0.15 * (ramp(t, 30.2, 31.8) - ramp(t, 41.6, 42.8)) : 1; w.frame(t, time, asp, this.smoothMouse, px); R.setRenderTarget(rt); R.clear(); R.render(w.scene, w.camera); };
     const pass = (m: THREE.ShaderMaterial, rt: THREE.WebGLRenderTarget | null) => { this.quad.material = m; R.setRenderTarget(rt); R.render(this.qs, this.qc); };
     draw(pi >= 0 ? pi : idx, this.A); let src = this.A;
     if (pi >= 0) { draw(pi + 1, this.B); const p = PORTALS[pi], m = this.mix.uniforms; m.a.value = this.A.texture; m.b.value = this.B.texture; m.uP.value = (t - p.a) / (p.b - p.a); m.uAsp.value = asp; m.uT.value = time; pass(this.mix, this.X); src = this.X; }

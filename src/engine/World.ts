@@ -9,7 +9,7 @@ export abstract class World {
   hotspots: Hotspot[] = [];
   timed: THREE.IUniform[] = [];
   pointy: THREE.IUniform[] = [];
-  pulse = 0;
+  pulse = 0; wide = false; // film framing for landscape
   sky: THREE.ShaderMaterial; private dome: THREE.Mesh;
   constructor(public ctx: Ctx, fog: number, glow: [number, number, number] = [0, 0, -1], haze = 1) {
     this.scene.environment = ctx.pmrem; this.scene.background = new THREE.Color(0x010402); this.scene.fog = new THREE.FogExp2(new THREE.Color(0.003, 0.02, 0.009).multiplyScalar(haze), fog);
