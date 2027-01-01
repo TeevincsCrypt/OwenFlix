@@ -2,3 +2,4 @@ node_modules
 dist
 renders
 *.log
+audio/source/music.mp3

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { DURATION } from '../brand';
+import { FILM, Punch, punchAt, REST, sceneAt } from '../edit';
 import { World, Ctx } from './World';
 import { makeEnvironment } from './materials';
 import { clamp, NOISE, ramp } from './util';
@@ -17,7 +17,7 @@ const VS = 'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.
 export type Mode = 'intro' | 'cinematic' | 'interactive' | 'render';
 export class Director {
   renderer: THREE.WebGLRenderer; worlds: World[] = []; mode: Mode = 'intro'; t = 0; clock = 0; target = 0;
-  play = { t: 0 }; film: gsap.core.Tween; mouse = new THREE.Vector2(); private smoothMouse = new THREE.Vector2(); private raw = new THREE.Vector2(9, 9);
+  play = { u: 0 }; private calm = matchMedia('(prefers-reduced-motion: reduce)').matches; film: gsap.core.Tween; mouse = new THREE.Vector2(); private smoothMouse = new THREE.Vector2(); private raw = new THREE.Vector2(9, 9);
   onTime: (t: number) => void = () => {}; onEnd: () => void = () => {}; onHover: (label: string | null, x: number, y: number) => void = () => {}; onPulse: () => void = () => {};
   private A!: THREE.WebGLRenderTarget; private B!: THREE.WebGLRenderTarget; private X!: THREE.WebGLRenderTarget; private bloom!: UnrealBloomPass;
   private quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); private qs = new THREE.Scene(); private qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); private mix; private grade; private ray = new THREE.Raycaster(); private hov: string | null = null;
@@ -25,16 +25,22 @@ export class Director {
   constructor(public canvas: HTMLCanvasElement, public quality: number) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: true });
     this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.outputColorSpace = THREE.LinearSRGBColorSpace; this.renderer.info.autoReset = false;
-    this.film = gsap.to(this.play, { t: DURATION, duration: DURATION, ease: 'none', paused: true, onComplete: () => this.onEnd() });
+    this.film = gsap.to(this.play, { u: FILM, duration: FILM, ease: 'none', paused: true, onComplete: () => this.onEnd() });
     this.mix = new THREE.ShaderMaterial({ depthTest: false, uniforms: { a: { value: null }, b: { value: null }, uP: { value: 0 }, uAsp: { value: 1 }, uT: { value: 0 } }, vertexShader: VS, fragmentShader: `varying vec2 vU;uniform sampler2D a,b;uniform float uP,uAsp,uT;${NOISE}
       void main(){vec2 p=(vU-.5)*vec2(min(uAsp,1.),1./max(uAsp,1.))*vec2(uAsp>1.?1.:1.,1.);p=(vU-.5)*(uAsp>1.?vec2(uAsp,1.):vec2(1.,1./uAsp));float l=length(p);vec2 n=p/max(l,1e-4);
       float reach=length(uAsp>1.?vec2(uAsp,1.):vec2(1.,1./uAsp))*.5+.25;float r=uP*uP*reach;r*=1.+(vnoise(vec3(n*1.3+5.,uT*1.2))-.5)*.55*(1.-uP);float d=l-r;
       float th=.02+.06*uP;float rim=smoothstep(th,0.,abs(d));vec2 inv=n/(uAsp>1.?vec2(uAsp,1.):vec2(1.,1./uAsp));
       if(d<0.){float k=smoothstep(-th*2.6-r*.35,0.,d);vec2 o=-inv*k*k*.34;vec3 c=vec3(texture2D(b,vU+o*1.03).r,texture2D(b,vU+o).g,texture2D(b,vU+o*.97).b);float li=.08+.92*pow(.5+.5*dot(n,normalize(vec2(-.6,.8))),4.);c+=vec3(.35,.9,.3)*pow(k,14.)*.3*li+vec3(1.)*pow(k,60.)*.55*li;gl_FragColor=vec4(c,1.);}
       else{float k=smoothstep(th*3.2,0.,d);vec2 o=inv*k*k*.12;vec3 c=vec3(texture2D(a,vU+o*1.15).r,texture2D(a,vU+o).g,texture2D(a,vU+o*.85).b);gl_FragColor=vec4(c*(1.-.6*k)+vec3(.03,.3,.08)*pow(k,8.)*.25,1.);}}` });
-    this.grade = new THREE.ShaderMaterial({ depthTest: false, uniforms: { a: { value: null }, uT: { value: 0 }, uKick: { value: 0 }, uFade: { value: 1 }, uAsp: { value: 1 } }, vertexShader: VS, fragmentShader: `varying vec2 vU;uniform sampler2D a;uniform float uT,uKick,uFade;
+    this.grade = new THREE.ShaderMaterial({ depthTest: false, uniforms: { a: { value: null }, uT: { value: 0 }, uKick: { value: 0 }, uFade: { value: 1 }, uAsp: { value: 1 }, uZoom: { value: 0 }, uOff: { value: new THREE.Vector2() }, uRoll: { value: 0 }, uSplit: { value: 0 }, uFlash: { value: 0 }, uBlur: { value: 0 }, uGl: { value: 0 } }, vertexShader: VS, fragmentShader: `varying vec2 vU;uniform sampler2D a;uniform float uT,uKick,uFade,uAsp,uZoom,uRoll,uSplit,uFlash,uBlur,uGl;uniform vec2 uOff;
+      float h1(float x){return fract(sin(x*91.7)*4373.3);}
+      vec3 tap(vec2 q,vec2 o){return vec3(texture2D(a,q+o).r,texture2D(a,q).g,texture2D(a,q-o).b);}
       vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-      void main(){vec2 p=vU-.5;float r=dot(p,p);vec2 o=p*r*(.012+uKick*.09);vec3 c=vec3(texture2D(a,vU+o).r,texture2D(a,vU).g,texture2D(a,vU-o).b);
+      void main(){vec2 p=vU-.5;float r=dot(p,p);vec2 o=p*r*(.012+uKick*.09)+vec2(uSplit*.006,0.);
+      vec2 q=p*vec2(uAsp,1.);float cs=cos(uRoll),sn=sin(uRoll);q=mat2(cs,sn,-sn,cs)*q;q=q/vec2(uAsp,1.)*(1.-uZoom-abs(uRoll)*.9)+uOff*(1.-step(uZoom,.0001));
+      if(uGl>0.){float row=floor(vU.y*22.),tk=floor(uT*18.);float on=step(.62,h1(row+tk*7.));q.x+=on*(h1(row*3.+tk)-.5)*.22*uGl;o.x+=on*.02*uGl;}
+      vec3 c=vec3(0.);if(uBlur>.002){float j=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);for(int i=0;i<12;i++){float k=(float(i)+j)/12.;c+=tap(.5+q*(1.-uBlur*k),o);}c/=12.;}else c=tap(.5+q,o);
+      c+=c*uFlash*3.+vec3(.55,1.,.45)*uFlash*.22;
       c*=1.-r*.85;c=aces(c*1.35);c=mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,c));
       float g=fract(sin(dot(gl_FragCoord.xy+fract(uT)*97.,vec2(12.9898,78.233)))*43758.5453)-.5;c+=g*.022;gl_FragColor=vec4(c*uFade,1.);}` });
     this.qs.add(this.quad); this.quad.frustumCulled = false;
@@ -63,12 +69,12 @@ export class Director {
   }
   resize() { if (this.mode !== 'render') this.setSize(innerWidth, innerHeight, Math.min(devicePixelRatio, this.quality > 0.5 ? 1.75 : 1.25)); }
   active() { return this.worlds[PORTALS.filter((p) => this.t > (p.a + p.b) / 2).length]; }
-  seekFilm(t: number) { this.play.t = t; this.film.time(t); }
+  seekFilm(u: number) { this.play.u = u; this.film.time(u); }
   private step(dt: number) {
     this.clock += dt;
     if (this.mode === 'intro') this.t = 1.8 + Math.sin(this.clock * 0.3) * 0.3;
-    else if (this.mode === 'cinematic') this.t = this.play.t;
-    else if (this.mode === 'interactive') { const d = this.target - this.t; this.t += clamp(d * (1 - Math.exp(-dt * 3.2)), -dt * 14, dt * 14); }
+    else if (this.mode === 'cinematic') this.t = sceneAt(this.play.u);
+    else if (this.mode === 'interactive') { const d = this.target - this.t; this.t += clamp(d * (1 - Math.exp(-dt * 6)), -dt * 32, dt * 32); }
     else return;
     const lead = this.mode === 'interactive' ? 1 : 0.0; this.smoothMouse.lerp(this.mouse.clone().multiplyScalar(lead), 1 - Math.exp(-dt * 4));
     // Hover: compare the pointer ray with each live hotspot's bounding sphere.
@@ -77,11 +83,11 @@ export class Director {
     else for (const x of this.worlds) for (const h of x.hotspots) h.heat = 0;
     for (const x of this.worlds) x.pulse *= Math.exp(-dt * 2.4);
     if (label !== this.hov || label) this.onHover(label, this.raw.x, this.raw.y); this.hov = label;
-    this.render(this.t, this.mode === 'cinematic' ? this.t : this.clock + this.t * 0.6); this.onTime(this.t);
+    this.render(this.t, this.mode === 'cinematic' ? this.t : this.clock + this.t * 0.6, this.mode === 'cinematic' ? punchAt(this.play.u, this.calm) : REST); this.onTime(this.t);
     // Drop resolution, never the art, when a device can't keep up.
     this.slow = dt > 0.034 ? this.slow + 1 : Math.max(0, this.slow - 1); if (this.slow > 45 && this.dpr > 0.8) { this.slow = -120; this.setSize(this.w, this.h, Math.max(0.8, this.dpr * 0.8)); }
   }
-  render(t: number, time: number) {
+  render(t: number, time: number, p: Punch = REST) {
     const asp = this.w / this.h, R = this.renderer, px = Math.min(this.w, this.h) * this.dpr * 1.3; R.info.reset();
     const pi = PORTALS.findIndex((p) => t > p.a && t < p.b), idx = PORTALS.filter((p) => t >= p.b).length;
     const draw = (i: number, rt: THREE.WebGLRenderTarget) => { const w = this.worlds[i]; w.camera.zoom = this.mode === 'interactive' && asp >= 1 ? 0.84 : 1; w.frame(t, time, asp, this.smoothMouse, px); R.setRenderTarget(rt); R.clear(); R.render(w.scene, w.camera); };
@@ -89,9 +95,9 @@ export class Director {
     draw(pi >= 0 ? pi : idx, this.A); let src = this.A;
     if (pi >= 0) { draw(pi + 1, this.B); const p = PORTALS[pi], m = this.mix.uniforms; m.a.value = this.A.texture; m.b.value = this.B.texture; m.uP.value = (t - p.a) / (p.b - p.a); m.uAsp.value = asp; m.uT.value = time; pass(this.mix, this.X); src = this.X; }
     this.bloom.render(R, null as never, src, 0, false);
-    const kick = [6, 34.1, 45.4, 84.2].reduce((a, k) => a + (t > k ? Math.exp(-(t - k) * 5) : 0), 0), g = this.grade.uniforms; g.a.value = src.texture; g.uT.value = time; g.uKick.value = kick; g.uFade.value = ramp(t, 0, 0.5);
+    const kick = [6, 34.1, 45.4, 84.2].reduce((a, k) => a + (t > k ? Math.exp(-(t - k) * 5) : 0), 0), g = this.grade.uniforms; g.a.value = src.texture; g.uT.value = time; g.uKick.value = kick; g.uFade.value = ramp(t, 0, 0.5); g.uZoom.value = p.zoom; g.uOff.value.set(p.x, p.y); g.uRoll.value = p.roll; g.uSplit.value = p.split; g.uFlash.value = p.flash; g.uBlur.value = p.blur; g.uGl.value = p.glitch; g.uAsp.value = asp;
     pass(this.grade, null);
   }
   /** Deterministic frame for offline export. */
-  renderFrame(t: number) { this.t = t; this.smoothMouse.set(0, 0); this.render(t, t); }
+  renderFrame(u: number) { const t = (this.t = sceneAt(u)); this.smoothMouse.set(0, 0); this.render(t, t, punchAt(u)); }
 }
